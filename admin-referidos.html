@@ -125,7 +125,8 @@ function secuenciaLabel(r) {
 
 function renderCreadoras(rows) {
   const tbody = document.querySelector('#tablaCreadoras tbody');
-  tbody.innerHTML = rows.map(r => `<tr><td>${r.nombre} ${r.apellido || ''}</td><td>${r.referral_code || '—'}</td><td>${r.puntos_posicionamiento || 0}</td><td>${secuenciaLabel(r)}</td></tr>`).join('') || '<tr><td colspan="4">Sin creadoras activas.</td></tr>';
+  const e = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  tbody.innerHTML = rows.map(r => `<tr><td>${e(r.nombre)} ${e(r.apellido || '')}</td><td>${e(r.referral_code || '—')}</td><td>${r.puntos_posicionamiento || 0}</td><td>${secuenciaLabel(r)}</td></tr>`).join('') || '<tr><td colspan="4">Sin creadoras activas.</td></tr>';
 }
 
 function renderLog(rows) {
