@@ -1,5 +1,11 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 03/12 — SEO y copy público (rama `claude/seo-copy-euforia`, PR en borrador, sin mergear)
+- Copy comercial sin menciones a si hay o no intermediarios: portada («Encontrá creadoras UGC alineadas con tu marca y explorá sus perfiles»), `suscripcion` (hero y «Contacto gestionado»). Proceso de contacto, contratos y pagos sin cambios.
+- **Sin tocar a propósito:** el casillero legal `acepta_intermediario` de `unirme.html` (y su campo en el registro) es un término legal obligatorio; sacarlo requiere decisión de Vaneh y del backend (`euforia-worker`).
+- hreflang eliminado de index, unirme y suscripcion: eran 21 países apuntando a la misma URL (no hay versiones localizadas reales).
+- Euforia es subdominio propio: canonical/OG/sitemap ya estaban bien (sin www a propósito); no se tocaron.
+
 ## 26/10 — Alarma de clon (pedido de Vaneh)
 - Todas las páginas HTML llevan, justo después del `<meta charset>` del `<head>`, un `<script data-anticlon>`: si la página se muestra desde un dominio que no es el oficial (ni uno de los `*.pages.dev` propios), corta la carga, reemplaza todo por un cartel "ATENCIÓN: esta NO es la página oficial de …" con botón a la oficial, y avisa pidiendo `<oficial>/_clon/<dominio-del-clon>` (aparece como 404 en Analíticas de Cloudflare → rutas más pedidas). **No sacarlo ni tocarlo; toda página HTML nueva tiene que llevarlo** (si hace falta, correr de nuevo el script que lo inserta o copiar el bloque de otra página del mismo repo).
 
