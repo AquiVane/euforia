@@ -103,6 +103,7 @@ var FILT=[
  {k:'home',t:'Salir en la home',fn:function(c){return [c.home?'Aceptó':'No aceptó']}},
  {k:'verif',t:'Verificación',fn:function(c){return [c.verificada?'Verificada':'Sin verificar']}},
  {k:'cuerpo',t:'Foto de cuerpo',fn:function(c){return [c.con_foto_cuerpo?'Con foto de cuerpo':'Sin foto de cuerpo']}},
+ {k:'provincia',t:'Provincia',fn:function(c){return [c.provincia||'Sin dato']}},
  {k:'video',t:'Video de ejemplo',fn:function(c){return [c.con_video?'Con video':'Sin video']}},
  {k:'linktexto',t:'«Por qué elegirla» con link',fn:function(c){return [c.link_texto?'Tiene link':'Sin link']}},
  {k:'pedido',t:'Pedido de foto por mail',fn:function(c){return [c.pedido_foto?'Recibió el pedido':'No lo recibió']}}
@@ -210,7 +211,8 @@ async function abrirFicha(id){
     var foto=function(u){return /^https:\/\//.test(u||'')?'<img src="'+esc(u)+'" alt="">':'';};
     mb.innerHTML='<h3>'+esc(c.nombre+' '+c.apellido)+'</h3><span class="sub">'+esc(c.pais||'')+' · '+esc(c.genero||'')+' · alta '+esc((c.created_at||'').slice(0,10))+' · '+(c.activa?'visible en la base':'oculta')+'</span>'
      +'<div class="fotos">'+(foto(c.foto_cara_url)+foto(c.foto_cuerpo_url)||'<span class="tag no">Sin fotos</span>')+'</div>'
-     +'<div class="sec"><b>Contacto</b><div class="kv">'+kv('Email',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+kv('WhatsApp',esc(c.whatsapp||''))+kv('Edad / localidad',esc([c.edad,c.localidad].filter(Boolean).join(' · ')))+'</div></div>'
+     +'<div class="sec"><b>Ubicación</b><div class="kv">'+kv('Provincia',esc(c.provincia||''))+kv('Localidad',esc(c.localidad||''))+kv('Edad',esc(c.edad||''))+'</div></div>'
+     +'<div class="sec"><b>Contacto</b><div class="kv">'+kv('Email',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+kv('WhatsApp',esc(c.whatsapp||''))+'</div></div>'
      +'<div class="sec"><b>Redes y métricas</b><div class="kv">'+kv('Instagram',ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':esc(c.instagram||''))+kv('Seguidores IG',esc(c.seguidores_ig||''))+kv('TikTok',tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener">'+esc(c.tiktok)+'</a>':'')+kv('Seguidores TikTok',esc(c.seguidores_tt||''))+kv('YouTube',yt?'<a href="'+esc(yt)+'" target="_blank" rel="noopener">'+esc(c.youtube)+'</a>':'')+kv('Engagement IG',esc(c.engagement_ig||''))+kv('Portfolio',pt?'<a href="'+esc(pt)+'" target="_blank" rel="noopener">'+esc(c.portfolio_url)+'</a>':'')+kv('Otras redes',lista(c.redes))+'</div></div>'
      +'<div class="sec"><b>Contenido</b><div class="kv">'+kv('Industrias',lista(c.categorias))+kv('Acepta canjes',lista(c.canjes))+kv('Estilo de vida',lista(c.estilo_vida))+kv('Alimentación',esc(c.alimentacion||''))+kv('Edita sus videos',esc(c.edita_videos||''))+kv('Presupuesto por video',esc([c.presupuesto_usd?'USD '+c.presupuesto_usd:'',c.presupuesto_ars?'ARS '+c.presupuesto_ars:''].filter(Boolean).join(' · ')))+'</div></div>'
      +'<div class="sec"><b>Por qué elegirla (podés corregirlo)</b><textarea id="edPorQue" style="width:100%;min-height:90px;padding:.5rem;border:1px solid #cfc8bf;border-radius:4px;font-family:inherit;font-size:.9rem">'+esc(c.por_que_elegirme||'')+'</textarea><button class="chip" id="guardarPorQue" data-id="'+c.id+'" style="margin-top:.4rem">Guardar texto</button> <span id="edMsg" class="sub"></span></div>'
