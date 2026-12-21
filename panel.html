@@ -74,6 +74,9 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
       <div class="box"><h2>Género</h2><div id="g-genero"></div></div>
       <div class="box"><h2>País</h2><div id="g-pais"></div></div>
       <div class="box"><h2>Industrias</h2><div id="g-ind"></div></div>
+      <div class="box"><h2>Seguidores en Instagram</h2><div id="g-sigig"></div></div>
+      <div class="box"><h2>Seguidores en TikTok</h2><div id="g-sigtt"></div></div>
+      <div class="box"><h2>Presupuesto por video</h2><div id="g-pres"></div></div>
       <div class="box"><h2>Altas por mes</h2><div id="g-mes"></div></div>
     </div>
     <div class="box" id="fichas">
@@ -88,7 +91,11 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
 <div class="ov" id="ov"><div class="modal" id="modal"><button class="cerrar" id="cerrar" aria-label="Cerrar">×</button><div id="mbody"></div></div></div>
 <script>
 var API='https://euforia-worker.conglomeradocosmart.workers.dev';
-var DATA=[],F={estado:null,foto:null,genero:new Set(),pais:new Set(),ind:new Set(),mes:new Set()};
+var DATA=[],TC=1500,F={estado:null,foto:null,genero:new Set(),pais:new Set(),ind:new Set(),mes:new Set(),sigIG:new Set(),sigTT:new Set(),pres:new Set()};
+var ORD_SEG=['0 – 1.000','1.000 – 5.000','5.000 – 10.000','10.000 – 30.000','30.000 – 100.000','100.000+','Sin dato'];
+var ORD_PRES=['Hasta US$50','US$50 a 100','US$100 a 250','US$250 a 500','Más de US$500','Sin dato'];
+fetch(API+'/api/precio').then(function(r){return r.json()}).then(function(p){if(p&&p.tc>100){TC=Number(p.tc);if(DATA.length)pintar();}}).catch(function(){});
+function binPres(c){var u=c.presupuesto_usd>0?Number(c.presupuesto_usd):(c.presupuesto_ars>0?Number(c.presupuesto_ars)/TC:0);if(!u)return 'Sin dato';return u<=50?'Hasta US$50':u<=100?'US$50 a 100':u<=250?'US$100 a 250':u<=500?'US$250 a 500':'Más de US$500';}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
 function show(m){var e=document.getElementById('msg');e.style.display='block';e.innerHTML=m;document.getElementById('sub').textContent='';}
 async function cargar(){
@@ -108,14 +115,18 @@ function pasa(c,omit){
   if(omit!=='pais'&&F.pais.size&&!F.pais.has(c.pais||'Sin dato'))return false;
   if(omit!=='ind'&&F.ind.size&&!(c.categorias.some(function(x){return F.ind.has(x)})))return false;
   if(omit!=='mes'&&F.mes.size&&!F.mes.has((c.alta||'').slice(0,7)||'Sin dato'))return false;
+  if(omit!=='sigIG'&&F.sigIG.size&&!F.sigIG.has(c.seguidores_ig||'Sin dato'))return false;
+  if(omit!=='sigTT'&&F.sigTT.size&&!F.sigTT.has(c.seguidores_tt||'Sin dato'))return false;
+  if(omit!=='pres'&&F.pres.size&&!F.pres.has(binPres(c)))return false;
   return true;
 }
 function cuenta(lista,fn){var m={};lista.forEach(function(c){fn(c).forEach(function(k){m[k]=(m[k]||0)+1;});});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
-function grafico(id,clave,fn,omit){
+function grafico(id,clave,fn,omit,orden){
   var lista=DATA.filter(function(c){return pasa(c,omit)});
   var filas=cuenta(lista,fn);
   F[clave].forEach(function(k){if(!filas.some(function(f){return f[0]===k}))filas.push([k,0]);});
-  var max=filas.length?filas[0][1]||1:1,h='';
+  if(orden){var res=[];orden.forEach(function(k){var f=filas.filter(function(x){return x[0]===k})[0];res.push(f||[k,0]);});filas.forEach(function(f){if(orden.indexOf(f[0])<0)res.push(f);});filas=res;}
+  var max=filas.reduce(function(m,f){return Math.max(m,f[1])},0)||1,h='';
   filas.forEach(function(f){var on=F[clave].has(f[0]);
     h+='<div class="row'+(on?' on':'')+'" data-c="'+clave+'" data-k="'+esc(f[0])+'"><span>'+esc(f[0])+'</span><div class="track"><div class="fill" style="width:'+Math.round(f[1]/max*100)+'%"></div></div><span class="num">'+f[1]+'</span></div>';});
   document.getElementById(id).innerHTML=h||'<p class="sub">Sin datos.</p>';
@@ -130,13 +141,16 @@ function pintar(){
   var b='';
   [['estado','activas','Activas'],['estado','ocultas','Ocultas'],['foto','con','Con foto'],['foto','sin','Sin foto']].forEach(function(x){
     b+='<button class="chip'+(F[x[0]]===x[1]?' on':'')+'" data-t="'+x[0]+'" data-v="'+x[1]+'">'+x[2]+'</button>';});
-  var hay=F.estado!==null||F.foto!==null||F.genero.size||F.pais.size||F.ind.size||F.mes.size;
+  var hay=F.estado!==null||F.foto!==null||F.genero.size||F.pais.size||F.ind.size||F.mes.size||F.sigIG.size||F.sigTT.size||F.pres.size;
   if(hay)b+='<button class="chip x" id="limpiar">Quitar filtros</button>';
   document.getElementById('bar').innerHTML=b;
   grafico('g-genero','genero',function(c){return [c.genero||'Sin dato']},'genero');
   grafico('g-pais','pais',function(c){return [c.pais||'Sin dato']},'pais');
   grafico('g-ind','ind',function(c){return c.categorias.length?c.categorias:['Sin dato']},'ind');
   grafico('g-mes','mes',function(c){return [(c.alta||'').slice(0,7)||'Sin dato']},'mes');
+  grafico('g-sigig','sigIG',function(c){return [c.seguidores_ig||'Sin dato']},'sigIG',ORD_SEG);
+  grafico('g-sigtt','sigTT',function(c){return [c.seguidores_tt||'Sin dato']},'sigTT',ORD_SEG);
+  grafico('g-pres','pres',function(c){return [binPres(c)]},'pres',ORD_PRES);
   fichas();
 }
 document.addEventListener('click',function(e){
@@ -144,14 +158,16 @@ document.addEventListener('click',function(e){
   if(r){var c=r.dataset.c,k=r.dataset.k;if(F[c].has(k))F[c].delete(k);else F[c].add(k);pintar();return;}
   var ch=e.target.closest('.chip');
   if(!ch)return;
-  if(ch.id==='limpiar'){F.estado=null;F.foto=null;F.genero.clear();F.pais.clear();F.ind.clear();F.mes.clear();}
+  if(ch.id==='limpiar'){F.estado=null;F.foto=null;F.genero.clear();F.pais.clear();F.ind.clear();F.mes.clear();F.sigIG.clear();F.sigTT.clear();F.pres.clear();}
   else{var t=ch.dataset.t,v=ch.dataset.v;F[t]=(F[t]===v)?null:v;}
   pintar();
 });
 
 var PAG=30,MOSTRAR=PAG;
-function igUrl(h){h=String(h||'').trim();if(!h)return '';if(/^https?:\/\//.test(h))return h;return 'https://instagram.com/'+h.replace(/^@/,'');}
-function redUrl(h,base){h=String(h||'').trim();if(!h)return '';if(/^https?:\/\//.test(h))return h;return base+h.replace(/^@/,'');}
+function conEsquema(u){u=String(u||'').trim();if(!u)return '';return /^https?:\/\//i.test(u)?u:'https://'+u.replace(/^\/+/,'');}
+function igUrl(h){h=String(h||'').trim();if(!h)return '';if(/instagram\.com/i.test(h))return conEsquema(h);if(/\s/.test(h))return '';return 'https://instagram.com/'+h.replace(/^@/,'');}
+function tkUrl(h){h=String(h||'').trim();if(!h)return '';if(/tiktok\.com/i.test(h))return conEsquema(h);if(/\s/.test(h))return 'https://www.tiktok.com/search?q='+encodeURIComponent(h);return 'https://www.tiktok.com/@'+h.replace(/^@/,'');}
+function ytUrl(h){h=String(h||'').trim();if(!h)return '';if(/youtube\.com|youtu\.be/i.test(h))return conEsquema(h);if(/\s/.test(h))return 'https://www.youtube.com/results?search_query='+encodeURIComponent(h);return 'https://www.youtube.com/@'+h.replace(/^@/,'');}
 function fichas(){
   var q=(document.getElementById('q').value||'').toLowerCase().trim();
   var vis=DATA.filter(function(c){return pasa(c)}).filter(function(c){return !q||[c.nombre,c.apellido,c.instagram,c.pais].join(' ').toLowerCase().indexOf(q)>-1;});
@@ -169,12 +185,12 @@ async function abrirFicha(id){
   try{
     var r=await fetch(API+'/api/admin/creadora?id='+id,{headers:{Authorization:'Bearer '+t}});
     var d=await r.json();if(!r.ok)throw new Error(d.error||'Error');var c=d.creadora;
-    var ig=igUrl(c.instagram),tk=redUrl(c.tiktok,'https://tiktok.com/@'),yt=redUrl(c.youtube,'https://youtube.com/'),pt=c.portfolio_url;
+    var ig=igUrl(c.instagram),tk=tkUrl(c.tiktok),yt=ytUrl(c.youtube),pt=conEsquema(c.portfolio_url);
     var foto=function(u){return /^https:\/\//.test(u||'')?'<img src="'+esc(u)+'" alt="">':'';};
     mb.innerHTML='<h3>'+esc(c.nombre+' '+c.apellido)+'</h3><span class="sub">'+esc(c.pais||'')+' · '+esc(c.genero||'')+' · alta '+esc((c.created_at||'').slice(0,10))+' · '+(c.activa?'visible en la base':'oculta')+'</span>'
      +'<div class="fotos">'+(foto(c.foto_cara_url)+foto(c.foto_cuerpo_url)||'<span class="tag no">Sin fotos</span>')+'</div>'
      +'<div class="sec"><b>Contacto</b><div class="kv">'+kv('Email',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+kv('WhatsApp',esc(c.whatsapp||''))+kv('Edad / localidad',esc([c.edad,c.localidad].filter(Boolean).join(' · ')))+'</div></div>'
-     +'<div class="sec"><b>Redes y métricas</b><div class="kv">'+kv('Instagram',ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':'')+kv('Seguidores IG',esc(c.seguidores_ig||''))+kv('TikTok',tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener">'+esc(c.tiktok)+'</a>':'')+kv('Seguidores TikTok',esc(c.seguidores_tt||''))+kv('YouTube',yt?'<a href="'+esc(yt)+'" target="_blank" rel="noopener">'+esc(c.youtube)+'</a>':'')+kv('Engagement IG',esc(c.engagement_ig||''))+kv('Portfolio',pt?'<a href="'+esc(pt)+'" target="_blank" rel="noopener">'+esc(pt)+'</a>':'')+kv('Otras redes',lista(c.redes))+'</div></div>'
+     +'<div class="sec"><b>Redes y métricas</b><div class="kv">'+kv('Instagram',ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':esc(c.instagram||''))+kv('Seguidores IG',esc(c.seguidores_ig||''))+kv('TikTok',tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener">'+esc(c.tiktok)+'</a>':'')+kv('Seguidores TikTok',esc(c.seguidores_tt||''))+kv('YouTube',yt?'<a href="'+esc(yt)+'" target="_blank" rel="noopener">'+esc(c.youtube)+'</a>':'')+kv('Engagement IG',esc(c.engagement_ig||''))+kv('Portfolio',pt?'<a href="'+esc(pt)+'" target="_blank" rel="noopener">'+esc(c.portfolio_url)+'</a>':'')+kv('Otras redes',lista(c.redes))+'</div></div>'
      +'<div class="sec"><b>Contenido</b><div class="kv">'+kv('Industrias',lista(c.categorias))+kv('Acepta canjes',lista(c.canjes))+kv('Estilo de vida',lista(c.estilo_vida))+kv('Alimentación',esc(c.alimentacion||''))+kv('Edita sus videos',esc(c.edita_videos||''))+kv('Presupuesto por video',esc([c.presupuesto_usd?'USD '+c.presupuesto_usd:'',c.presupuesto_ars?'ARS '+c.presupuesto_ars:''].filter(Boolean).join(' · ')))+'</div></div>'
      +'<div class="sec"><b>Por qué elegirla</b><p>'+esc(c.por_que_elegirme||'—')+'</p></div>'
      +'<div class="sec"><b>Experiencia</b><p>'+esc(c.experiencia||'—')+'</p></div>'

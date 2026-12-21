@@ -238,7 +238,8 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .plan-price-usd sup{font-size:.9rem;font-family:var(--FU);vertical-align:super;opacity:.7}
 .plan-price-ars{font-family:var(--FD);font-size:2rem;font-weight:300;color:#fff;line-height:1;margin-bottom:.1rem;display:none}
 .plan-price-ars sup{font-size:.75rem;font-family:var(--FU);vertical-align:super;opacity:.7}
-.plan-cycle{font-family:var(--FU);font-size:.57rem;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.3);margin-bottom:.9rem}
+.plan-cycle{font-family:var(--FU);font-size:.7rem;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.88);margin-bottom:.9rem}
+.plan-note{font-size:.7rem;color:rgba(255,255,255,.72);line-height:1.5;margin:0 0 .5rem}
 .plan-price-tachado{font-family:var(--FU);font-size:1rem;font-weight:600;color:rgba(255,255,255,.28);text-decoration:line-through;margin-bottom:.15rem}
 .plan-price-tachado.plan-price-tachado-ars{display:none}
 .plan-div{height:1px;background:rgba(255,255,255,.08);margin-bottom:.9rem}
@@ -352,6 +353,17 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <button class="chip" data-f="red" data-v="Pinterest">Pinterest</button>
       <button class="chip" data-f="red" data-v="Facebook">Facebook</button>
       <button class="chip" data-f="red" data-v="Twitch">Twitch</button>
+    </div>
+  </div>
+
+  <div class="filter-section">
+    <span class="filter-label">Presupuesto por video (múltiple)</span>
+    <div class="chips-wrap" id="fg-pres">
+      <button class="chip" data-f="pres" data-v="0-50">Hasta US$50</button>
+      <button class="chip" data-f="pres" data-v="50-100">US$50 a 100</button>
+      <button class="chip" data-f="pres" data-v="100-250">US$100 a 250</button>
+      <button class="chip" data-f="pres" data-v="250-500">US$250 a 500</button>
+      <button class="chip" data-f="pres" data-v="500-99999">Más de US$500</button>
     </div>
   </div>
 
@@ -522,7 +534,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
     <div class="plans-header">
       <h2>Planes <em>Euforia</em></h2>
       <p>Coordinamos todo. Vos elegís el plan, nosotros conseguimos la creadora ideal.</p>
-      <div class="plans-price-note">El precio en ARS se actualiza al valor de cambio del dólar del día. Al contratar te enviamos la diferencia por link de pago a tu mail y el precio se congela por 3 o 6 meses según el plan.</div>
+      <div class="plans-price-note">El precio en ARS se calcula al dólar oficial (venta) del día en que pagás, y el precio se congela por 3 o 6 meses según el plan.</div>
     </div>
     <div class="currency-toggle">
       <button class="cur-btn active" id="btnUSD" onclick="setCur('USD')">USD</button>
@@ -540,19 +552,19 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <div class="plan-card">
         <div class="plan-name">Conexión</div>
         <div class="plan-price-tachado plan-price-tachado-usd">US$980</div>
-        <div class="plan-price-tachado plan-price-tachado-ars">$1.480.000</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="980">$1.480.000</div>
         <div class="plan-price-usd"><sup>US$</sup>250</div>
-        <div class="plan-price-ars"><sup>$</sup>377.500</div>
+        <div class="plan-price-ars" data-usd="250"><sup>$</sup>377.500</div>
         <div class="plan-cycle">Pago único · Válido 1 mes</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
           <li>Búsqueda en nuestra base de talento</li>
           <li>Hasta 3 candidatas</li>
           <li>3 videos feed (15" y 30")</li>
-          <li>3 stories por día</li>
           <li>Orgánico o ADS</li>
           <li>Incluye sesión de cesión de derechos</li>
         </ul>
+        <p class="plan-note">Incluye historias en cantidades a considerar según la propia creadora.<br>*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS.</p>
         <div class="plan-payment">
           <span class="plan-pay-lbl">Pagá con</span>
           <div class="pp-wrap" id="pp-conexion"></div>
@@ -564,19 +576,19 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
         <div class="plan-badge">Más elegido</div>
         <div class="plan-name">Euforia</div>
         <div class="plan-price-tachado plan-price-tachado-usd">US$4.100</div>
-        <div class="plan-price-tachado plan-price-tachado-ars">$6.200.000</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="4100">$6.200.000</div>
         <div class="plan-price-usd"><sup>US$</sup>1.050</div>
-        <div class="plan-price-ars"><sup>$</sup>1.585.500</div>
-        <div class="plan-cycle">Pago cada 3 meses</div>
+        <div class="plan-price-ars" data-usd="1050"><sup>$</sup>1.585.500</div>
+        <div class="plan-cycle">Pago único trimestral</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
           <li>Para marcas con UGC permanente</li>
           <li>Búsqueda in/out house</li>
           <li>Hasta 3 candidatas</li>
-          <li>4 videos feed + 4 posts (mensuales)</li>
-          <li>5 stories por día</li>
+          <li>4 videos feed + 4 posts (semanales)</li>
           <li>Orgánico y ADS</li>
         </ul>
+        <p class="plan-note">Incluye historias en cantidades a considerar según la propia creadora.<br>*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS.</p>
         <div class="plan-payment">
           <span class="plan-pay-lbl">Pagá con</span>
           <div class="pp-wrap" id="pp-euforia"></div>
@@ -587,19 +599,21 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <div class="plan-card">
         <div class="plan-name">Euforia MAX</div>
         <div class="plan-price-tachado plan-price-tachado-usd">US$6.900</div>
-        <div class="plan-price-tachado plan-price-tachado-ars">$10.350.000</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="6900">$10.350.000</div>
         <div class="plan-price-usd"><sup>US$</sup>1.750</div>
-        <div class="plan-price-ars"><sup>$</sup>2.642.500</div>
-        <div class="plan-cycle">Pago cada 6 meses · 1 mes gratis</div>
+        <div class="plan-price-ars" data-usd="1750"><sup>$</sup>2.642.500</div>
+        <div class="plan-cycle">Pago único semestral · 1 mes gratis</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
           <li>Creadora inhouse para tu marca</li>
           <li>Contratada y gestionada por Euforia</li>
           <li>Crea contenido exclusivo para tu negocio</li>
           <li>4 videos + estáticos o carruseles</li>
-          <li>5 stories por día</li>
+          <li>Hasta 4 reels</li>
+          <li>Hasta 5 historias</li>
           <li>Orgánico y ADS</li>
         </ul>
+        <p class="plan-note">Incluye historias en cantidades a considerar según la propia creadora.<br>*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS.</p>
         <div class="plan-payment">
           <span class="plan-pay-lbl">Pagá con</span>
           <div class="pp-wrap" id="pp-max"></div>
@@ -643,7 +657,7 @@ const MOCK=[
   {id:6,nombre:'Camila',apellido:'V.',pais:'Chile',genero:'Femenino',instagram:'@camistyle',tiktok:'@camistyle',categorias:['Indumentaria & Moda','Lifestyle'],estilo_vida:['Minimalista','Viajero/a frecuente'],acepta_canjes:true,canjes:['Indumentaria','Beauty & Skincare'],seguidores_ig:'5K–10K',seguidores_tt:'1K–5K',engagement_ig:'9.3%',por_que_elegirme:'Estética cuidada, outfit videos y hauls. Audiencia joven con alto poder de compra.',foto_perfil_url:'',foto_cuerpo_url:''},
 ];
 
-const F={cat:new Set(),red:new Set(),pais:new Set(),estilo:new Set(),canje:new Set()};
+const F={pres:new Set(),cat:new Set(),red:new Set(),pais:new Set(),estilo:new Set(),canje:new Set()};
 let isAdmin=false,all=[],cur=null,lbPhotos=[],lbIdx=0,panelOpen=false,ppRendered=false;
 
 function checkAuth(){
@@ -706,6 +720,10 @@ function applyFilters(){
   const q=document.getElementById('search').value.toLowerCase();
   const res=all.filter(c=>{
     if(F.cat.size>0&&!c.categorias?.some(x=>valores(F.cat).includes(x)))return false;
+    if(F.pres.size>0){
+      const usd=c.presupuesto_usd>0?Number(c.presupuesto_usd):(c.presupuesto_ars>0?Number(c.presupuesto_ars)/TC:null);
+      if(usd==null||!([...F.pres].some(r=>{const [a,b]=r.split('-').map(Number);return usd>=a&&usd<=b;})))return false;
+    }
     if(F.pais.size>0&&!F.pais.has(paisNombre(c.pais)))return false;
     if(F.estilo.size>0&&!c.estilo_vida?.some(x=>valores(F.estilo).includes(x)))return false;
     if(F.canje.size>0){
@@ -815,12 +833,21 @@ function lbNav(d){lbIdx=(lbIdx+d+lbPhotos.length)%lbPhotos.length;showLB();}
 function closeLB(){document.getElementById('lightbox').classList.remove('open');}
 document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===document.getElementById('lightbox'))closeLB();});
 
-function ugcToggle(el){document.getElementById("ugcContactNote").style.display=el.value==="creadora"?"block":"none";}
+function ugcToggle(el){const cre=el.value==="creadora";document.getElementById("ugcContactNote").style.display=cre?"block":"none";const g=document.querySelector(".plans-grid");if(g)g.style.display=cre?"none":"";}
 
 function openPlans(){document.getElementById('plansOverlay').classList.add('open');if(!ppRendered){renderPayPal();ppRendered=true;}}
 function closePlans(){document.getElementById('plansOverlay').classList.remove('open');}
 document.getElementById('plansOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('plansOverlay'))closePlans();});
 
+// Pesos al dólar oficial (venta) del día: el mismo cálculo que hace el servidor al cobrar (mp-productos-ganadores).
+let TC=1500;
+function fmtARS(n){return Math.round(n).toLocaleString('es-AR');}
+function aplicarTC(tc){
+  TC=tc;
+  document.querySelectorAll('.plan-price-ars[data-usd]').forEach(el=>{el.innerHTML='<sup>$</sup>'+fmtARS(el.dataset.usd*tc);});
+  document.querySelectorAll('.plan-price-tachado-ars[data-usd]').forEach(el=>{el.textContent='$'+fmtARS(el.dataset.usd*tc);});
+}
+fetch(WORKER+'/api/precio').then(r=>r.json()).then(p=>{if(p&&p.tc>100){aplicarTC(Number(p.tc));if(all.length)applyFilters();}}).catch(()=>{});
 function setCur(c){
   document.querySelectorAll('.plan-price-usd').forEach(el=>el.style.display=c==='USD'?'block':'none');
   document.querySelectorAll('.plan-price-ars').forEach(el=>el.style.display=c==='ARS'?'block':'none');
