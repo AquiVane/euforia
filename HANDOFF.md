@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Panel de control de creadoras (`/panel`)
+- Página `panel.html` (noindex): tarjetas (total, activas, con/sin foto, aceptan home) y gráficos de barras por género, país, industrias y altas por mes; cada barra y cada botón filtra y se combinan (el recuento de cada gráfico ignora su propio filtro). Usa la sesión de `/acceso-prueba` y `GET /api/admin/creadoras-resumen` (worker, PR cosmart-workers#71). `acceso-prueba` ahora ofrece «La base» o «El panel» en vez de redirigir solo a `/base`.
+
 ## 21/12 (noche) — `unirme`: fotos reducidas antes de subir
 - `reducirFoto()` en `unirme.html`: lado mayor 1400 px, JPG calidad 0,85 (si falla o no pesa menos, sube la original). Solo afecta altas nuevas; las fotos ya subidas siguen pesadas (ver HANDOFF de cosmart-workers, rama `claude/euforia-rotacion-semanal`).
 
