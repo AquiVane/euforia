@@ -210,6 +210,18 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .ugc-contact-note{margin-top:.9rem;padding:.75rem;background:rgba(232,129,58,.07);border:1px solid rgba(232,129,58,.2);border-radius:2px;display:none}
 .ugc-contact-note p{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.6}
 .ugc-contact-note a{color:var(--accent);text-decoration:none}
+.sol-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem .9rem;margin-top:.8rem}
+.sol-grid .full{grid-column:1/-1}
+.sol-grid label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.9);margin-bottom:.25rem}
+.sol-grid input,.sol-grid select,.sol-grid textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:3px;color:#fff;font-family:inherit;font-size:.85rem;padding:.55rem .65rem}
+.sol-grid select option{color:#111}
+.sol-grid textarea{min-height:70px;resize:vertical}
+.sol-grid ::placeholder{color:rgba(255,255,255,.5)}
+.sol-opt{font-weight:400;color:rgba(255,255,255,.6)}
+.sol-send{margin-top:.9rem;width:100%;background:var(--accent);color:#fff;border:none;border-radius:3px;padding:.8rem;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.sol-send:disabled{opacity:.6;cursor:wait}
+.sol-msg{font-size:.82rem;margin-top:.7rem;color:#fff}.sol-msg.err{color:#ffb4a9}.sol-msg.ok{color:#9be3b0;font-weight:600}
+@media(max-width:640px){.sol-grid{grid-template-columns:1fr}}
 .plans-overlay{position:fixed;inset:0;z-index:500;background:rgba(8,14,26,.9);backdrop-filter:blur(16px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem 1rem;opacity:0;pointer-events:none;transition:opacity .28s}
 .plans-overlay.open{opacity:1;pointer-events:all}
 .plans-modal{background:var(--navy);border:1px solid rgba(255,255,255,.1);border-radius:4px;width:100%;max-width:920px;margin:auto;padding:2.5rem 2rem 2rem;transform:translateY(20px);transition:transform .3s;position:relative;overflow:hidden}
@@ -545,7 +557,27 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <span class="ugc-confirm-title">Para qué se va a usar el contenido</span>
       <label class="ugc-check-row"><input type="radio" name="ugc_type" value="marca" checked onchange="ugcToggle(this)" style="accent-color:var(--accent);margin-top:.1rem;flex-shrink:0"><span class="ugc-check-label"><b>Para publicar en las plataformas de la marca</b>Producido por la creadora, publicado en tus canales. No requiere seguidores de la creadora.</span></label>
       <label class="ugc-check-row"><input type="radio" name="ugc_type" value="creadora" onchange="ugcToggle(this)" style="accent-color:var(--accent);margin-top:.1rem;flex-shrink:0"><span class="ugc-check-label"><b>Para publicar en las plataformas de la creadora</b>Solo trabajamos con nano y micro influencers. Costo a presupuestar por separado.</span></label>
-      <div class="ugc-contact-note" id="ugcContactNote"><p>Para esta modalidad presupuestá escribiendo a <a href="mailto:info@cosmart.com.ar">info@cosmart.com.ar</a>. Trabajamos exclusivamente con nano y micro influencers, no con influencers o mega influencers.</p></div>
+      <div class="ugc-contact-note" id="ugcContactNote">
+        <p><b style="color:#fff">Plan personalizado, por única vez.</b> Contanos qué necesitás y te respondemos con una propuesta. Trabajamos exclusivamente con nano y micro influencers.</p>
+        <div id="solBox">
+          <div class="sol-grid">
+            <div><label for="sol_rubro">Rubro</label><select id="sol_rubro"><option value="">Elegí un rubro</option><option>Turismo &amp; Viajes</option><option>Beauty &amp; Skincare</option><option>Indumentaria &amp; Moda</option><option>Gastronomía</option><option>Deco &amp; Hogar</option><option>Lifestyle</option><option>Fitness &amp; Salud</option><option>Nutrición</option><option>Tech &amp; Gadgets</option><option>Arte &amp; Diseño</option><option>Mascotas</option><option>Otro</option></select></div>
+            <div><label for="sol_tipo">¿Es un producto o un servicio?</label><select id="sol_tipo"><option value="">Elegí una opción</option><option>Producto</option><option>Servicio</option><option>Ambos</option></select></div>
+            <div><label for="sol_videos">Cantidad de videos</label><input id="sol_videos" type="number" min="1" inputmode="numeric" placeholder="Ej: 6"></div>
+            <div><label for="sol_dur">Duración de cada video</label><select id="sol_dur"><option value="">Elegí una duración</option><option>15 segundos</option><option>30 segundos</option><option>60 segundos</option><option>Más de 60 segundos</option><option>A definir</option></select></div>
+            <div><label for="sol_tiempo">Tiempo de la campaña</label><select id="sol_tiempo"><option value="">Elegí un plazo</option><option>Una sola vez</option><option>1 mes</option><option>3 meses</option><option>6 meses</option><option>A definir</option></select></div>
+            <div><label for="sol_der">Derechos de imagen: tiempo de uso</label><select id="sol_der"><option value="">Elegí un plazo</option><option>1 mes</option><option>3 meses</option><option>6 meses</option><option>12 meses</option><option>A definir</option></select></div>
+            <div><label for="sol_ads">¿Es para ADS?</label><select id="sol_ads"><option value="">Elegí una opción</option><option>Sí</option><option>No, solo orgánico</option><option>Ambos</option></select></div>
+            <div><label for="sol_pres">Presupuesto estimado para la campaña <span class="sol-opt">(opcional)</span></label><input id="sol_pres" type="text" placeholder="Ej: USD 800 o $900.000"></div>
+            <div><label for="sol_ig">Instagram de la marca</label><input id="sol_ig" type="text" placeholder="@tumarca"></div>
+            <div><label for="sol_tk">TikTok de la marca</label><input id="sol_tk" type="text" placeholder="@tumarca"></div>
+            <div class="full"><label for="sol_msg">¿Qué querés comunicar?</label><textarea id="sol_msg" placeholder="Contanos del producto o servicio y de la persona a la que querés llegar"></textarea></div>
+            <div class="full"><label for="sol_com">Comentarios <span class="sol-opt">(opcional)</span></label><textarea id="sol_com" placeholder="Algo más que debamos saber"></textarea></div>
+          </div>
+          <button class="sol-send" id="solBtn" type="button" onclick="enviarSolicitud()">Enviar solicitud</button>
+          <p class="sol-msg" id="solMsg"></p>
+        </div>
+      </div>
     </div>
     <div class="plans-grid">
       <!-- CONEXIÓN -->
@@ -585,7 +617,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
           <li>Para marcas con UGC permanente</li>
           <li>Búsqueda in/out house</li>
           <li>Hasta 3 candidatas</li>
-          <li>4 videos feed + 4 posts (semanales)</li>
+          <li>4 videos feed + 4 posts (mensuales)</li>
           <li>Orgánico y ADS</li>
         </ul>
         <p class="plan-note">Incluye historias en cantidades a considerar según la propia creadora.<br>*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS.</p>
@@ -833,6 +865,20 @@ function lbNav(d){lbIdx=(lbIdx+d+lbPhotos.length)%lbPhotos.length;showLB();}
 function closeLB(){document.getElementById('lightbox').classList.remove('open');}
 document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===document.getElementById('lightbox'))closeLB();});
 
+async function enviarSolicitud(){
+  const g=id=>document.getElementById(id).value.trim(),msg=document.getElementById('solMsg'),btn=document.getElementById('solBtn');
+  msg.className='sol-msg';
+  if(!g('sol_rubro')&&!g('sol_msg')){msg.textContent='Contanos al menos el rubro o qué querés comunicar.';msg.className='sol-msg err';return;}
+  const token=localStorage.getItem('euforia_brand_token');
+  const body={rubro:g('sol_rubro'),tipo:g('sol_tipo'),cantidad_videos:g('sol_videos'),duracion_video:g('sol_dur'),tiempo_campana:g('sol_tiempo'),derechos_tiempo:g('sol_der'),ads:g('sol_ads'),presupuesto:g('sol_pres'),instagram:g('sol_ig'),tiktok:g('sol_tk'),mensaje:g('sol_msg'),comentarios:g('sol_com'),creadora:cur?(cur.nombre+' '+(cur.apellido||'')+' (id '+cur.id+')'):''};
+  btn.disabled=true;msg.textContent='Enviando…';
+  try{
+    const r=await fetch(WORKER+'/api/solicitud-creadora',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){msg.textContent=d.error||'No pudimos enviar la solicitud. Escribinos a info@cosmart.com.ar';msg.className='sol-msg err';btn.disabled=false;return;}
+    document.getElementById('solBox').innerHTML='<p class="sol-msg ok">¡Listo! Recibimos tu solicitud. Te escribimos a tu mail con una propuesta.</p>';
+  }catch(e){msg.textContent='Error de conexión. Probá de nuevo.';msg.className='sol-msg err';btn.disabled=false;}
+}
 function ugcToggle(el){const cre=el.value==="creadora";document.getElementById("ugcContactNote").style.display=cre?"block":"none";const g=document.querySelector(".plans-grid");if(g)g.style.display=cre?"none":"";}
 
 function openPlans(){document.getElementById('plansOverlay').classList.add('open');if(!ppRendered){renderPayPal();ppRendered=true;}}
