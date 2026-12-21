@@ -6,6 +6,9 @@ Revisión pedida por Vaneh (21/12). Va junto con la rama del mismo nombre en `co
 - `base`: botón del cartel → `/suscripcion` (antes `/#suscribirse`, ancla inexistente); foto de cara (`foto_perfil_url || foto_cara_url`); los ejemplos (MOCK) solo en local; filtros con los mismos valores que `unirme` (chip con varios valores separados por `|`; "Sin canjes" usa `acepta_canjes`); textos de creadoras escapados (`esc()`); planes: Mercado Pago por `mp-productos-ganadores /preference` (producto `euforia-conexion|plan|max`, monto fijo del servidor, botón a `init_point`, vuelve con `?pago=`), PayPal y MP avisan al CRM qué plan y qué creadora (`/api/plan-elegido`). Incluye el commit pendiente de `claude/ventas-servicios` (PayPal → `/ventas/paypal-servicio`).
 - `unirme`: exige fotos de cara y cuerpo (máx 5 MB), privacidad y autorización de home (estaban con * pero no se validaban); si la subida de fotos falla, avisa y no guarda; TikTok pasa a opcional (sin *).
 
+## 21/12 — Nota (sesión Correcciones en Euforia)
+- Se detectó el mismo error de email vacío en el botón de tarjeta de PayPal y en el Brick de MP; ya estaba resuelto en `main` por la rama `claude/euforia-arreglos-marcas`, se conservó esa versión de `suscripcion.html`.
+
 ## 03/12 — SEO y copy público (rama `claude/seo-copy-euforia`, PR en borrador, sin mergear)
 - Copy comercial sin menciones a si hay o no intermediarios: portada («Encontrá creadoras UGC alineadas con tu marca y explorá sus perfiles»), `suscripcion` (hero y «Contacto gestionado»). Proceso de contacto, contratos y pagos sin cambios.
 - **Sin tocar a propósito:** el casillero legal `acepta_intermediario` de `unirme.html` (y su campo en el registro) es un término legal obligatorio; sacarlo requiere decisión de Vaneh y del backend (`euforia-worker`).
