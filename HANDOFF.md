@@ -1,8 +1,13 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
-## 21/12 — Fix botón de tarjeta de PayPal (rama `claude/keen-heisenberg-spvebr`)
-- `suscripcion.html`: con el email vacío, `createSubscription` devolvía `undefined`, PayPal tiraba `onError` y el cartel genérico "Error en el pago con PayPal" tapaba el mensaje real. Ahora la validación (privacidad + email) va en `onClick` con `actions.reject()/resolve()`, antes de abrir PayPal; `createSubscription` solo crea la suscripción. Cubre el botón amarillo y el azul/negro de tarjeta.
-- Mismo arreglo en el Brick de Mercado Pago (`onSubmit`): si falta el email muestra el aviso y devuelve `Promise.reject()` (antes `undefined`, el botón quedaba colgado).
+## 21/12 — Arreglos marcas y creadoras (rama `claude/euforia-arreglos-marcas`, PR en borrador, SIN mergear)
+Revisión pedida por Vaneh (21/12). Va junto con la rama del mismo nombre en `cosmart-workers` (euforia-worker + mp-productos-ganadores): **desplegar los workers ANTES de mergear este front**.
+- `suscripcion`: si PayPal no carga, Mercado Pago igual se arma (antes el error de `paypal.Buttons` cortaba todo el script); validación de email/privacidad en `onClick` de PayPal; casillero de privacidad ya no viene tildado; textos chicos del recuadro azul con contraste legible; separador "o" oculto.
+- `base`: botón del cartel → `/suscripcion` (antes `/#suscribirse`, ancla inexistente); foto de cara (`foto_perfil_url || foto_cara_url`); los ejemplos (MOCK) solo en local; filtros con los mismos valores que `unirme` (chip con varios valores separados por `|`; "Sin canjes" usa `acepta_canjes`); textos de creadoras escapados (`esc()`); planes: Mercado Pago por `mp-productos-ganadores /preference` (producto `euforia-conexion|plan|max`, monto fijo del servidor, botón a `init_point`, vuelve con `?pago=`), PayPal y MP avisan al CRM qué plan y qué creadora (`/api/plan-elegido`). Incluye el commit pendiente de `claude/ventas-servicios` (PayPal → `/ventas/paypal-servicio`).
+- `unirme`: exige fotos de cara y cuerpo (máx 5 MB), privacidad y autorización de home (estaban con * pero no se validaban); si la subida de fotos falla, avisa y no guarda; TikTok pasa a opcional (sin *).
+
+## 21/12 — Nota (sesión Correcciones en Euforia)
+- Se detectó el mismo error de email vacío en el botón de tarjeta de PayPal y en el Brick de MP; ya estaba resuelto en `main` por la rama `claude/euforia-arreglos-marcas`, se conservó esa versión de `suscripcion.html`.
 
 ## 03/12 — SEO y copy público (rama `claude/seo-copy-euforia`, PR en borrador, sin mergear)
 - Copy comercial sin menciones a si hay o no intermediarios: portada («Encontrá creadoras UGC alineadas con tu marca y explorá sus perfiles»), `suscripcion` (hero y «Contacto gestionado»). Proceso de contacto, contratos y pagos sin cambios.

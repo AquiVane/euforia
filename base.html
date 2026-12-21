@@ -327,7 +327,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
     <div class="chips-wrap" id="fg-cat">
       <button class="chip" data-f="cat" data-v="Turismo & Viajes">Turismo</button>
       <button class="chip" data-f="cat" data-v="Beauty & Skincare">Beauty</button>
-      <button class="chip" data-f="cat" data-v="Indumentaria & Moda">Moda</button>
+      <button class="chip" data-f="cat" data-v="Indumentaria & Moda|Indumentaria">Moda</button>
       <button class="chip" data-f="cat" data-v="Gastronomía">Gastro</button>
       <button class="chip" data-f="cat" data-v="Lifestyle">Lifestyle</button>
       <button class="chip" data-f="cat" data-v="Fitness & Salud">Fitness</button>
@@ -337,6 +337,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <button class="chip" data-f="cat" data-v="Nutrición">Nutrición</button>
       <button class="chip" data-f="cat" data-v="Gaming">Gaming</button>
       <button class="chip" data-f="cat" data-v="Mascotas">Mascotas</button>
+      <button class="chip" data-f="cat" data-v="Música">Música</button>
     </div>
   </div>
 
@@ -376,20 +377,21 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <button class="chip" data-f="estilo" data-v="Foodie">Foodie</button>
       <button class="chip" data-f="estilo" data-v="Minimalista">Minimalista</button>
       <button class="chip" data-f="estilo" data-v="Emprendedor/a">Emprendedor/a</button>
+      <button class="chip" data-f="estilo" data-v="Gamer">Gamer</button>
+      <button class="chip" data-f="estilo" data-v="Creativo/a">Creativo/a</button>
     </div>
   </div>
 
   <div class="filter-section">
     <span class="filter-label">Acepta canjes en</span>
     <div class="chips-wrap" id="fg-canje">
-      <button class="chip" data-f="canje" data-v="Viajes (vuelos)">Viajes (vuelos)</button>
-      <button class="chip" data-f="canje" data-v="Viajes (alojamientos)">Viajes (alojamiento)</button>
-      <button class="chip" data-f="canje" data-v="Viajes (viajes y alojamientos)">Viajes completos</button>
+      <button class="chip" data-f="canje" data-v="Viajes / Hosting|Viajes (vuelos)|Viajes (alojamientos)|Viajes (viajes y alojamientos)">Viajes</button>
       <button class="chip" data-f="canje" data-v="Gastronomía">Gastronomía</button>
       <button class="chip" data-f="canje" data-v="Beauty & Skincare">Beauty</button>
       <button class="chip" data-f="canje" data-v="Indumentaria">Indumentaria</button>
       <button class="chip" data-f="canje" data-v="Deco / Materiales">Deco</button>
       <button class="chip" data-f="canje" data-v="Tech / Gadgets">Tech</button>
+      <button class="chip" data-f="canje" data-v="Libros / Cursos">Libros / Cursos</button>
       <button class="chip" data-f="canje" data-v="No acepta canjes">Sin canjes</button>
     </div>
   </div>
@@ -621,7 +623,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
   <div class="gate-box">
     <h2 class="gate-title">Acceso para <em>marcas</em></h2>
     <p class="gate-sub">Para navegar la base de creadoras necesitás una suscripción activa. El proceso toma menos de 2 minutos.</p>
-    <a href="/#suscribirse" class="btn-gate">Suscribirse ahora →</a>
+    <a href="/suscripcion" class="btn-gate">Suscribirse ahora →</a>
   </div>
 </div>
 
@@ -650,10 +652,15 @@ function checkAuth(){
 async function load(){
   const token=localStorage.getItem('euforia_brand_token');
   try{
-    const r=await fetch(WORKER+'/api/creators',{signal:AbortSignal.timeout(4000),headers:token?{'Authorization':'Bearer '+token}:{}});
+    const r=await fetch(WORKER+'/api/creators',{signal:AbortSignal.timeout(10000),headers:token?{'Authorization':'Bearer '+token}:{}});
     if(r.status===401){document.getElementById('gate').style.display='flex';return;}
     const d=await r.json();all=d.creators||[];
-  }catch(e){all=MOCK;}
+  }catch(e){
+    // Los ejemplos (MOCK) solo se usan probando en local: en producción nunca se muestran creadoras falsas.
+    const local=location.protocol==='file:'||location.hostname==='localhost';
+    if(local){all=MOCK;}
+    else{document.getElementById('grid').innerHTML='<div class="empty">No pudimos cargar la base en este momento. Recargá la página en unos segundos.</div>';document.getElementById('resultInfo').textContent='';return;}
+  }
   applyFilters();
 }
 
@@ -686,15 +693,21 @@ function clearAll(){
   document.getElementById('search').value='';updateCount();applyFilters();
 }
 
+function valores(set){return [...set].flatMap(v=>String(v).split('|'));}
+// Todo lo que escribe la creadora se muestra escapado (evita que un perfil meta código en la página de las marcas)
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function fotoUrl(u){return /^https:\/\//.test(String(u||''))?esc(u):'';}
 function applyFilters(){
   const q=document.getElementById('search').value.toLowerCase();
   const res=all.filter(c=>{
-    if(F.cat.size>0&&!c.categorias?.some(x=>F.cat.has(x)))return false;
+    if(F.cat.size>0&&!c.categorias?.some(x=>valores(F.cat).includes(x)))return false;
     if(F.pais.size>0&&!F.pais.has(c.pais))return false;
-    if(F.estilo.size>0&&!c.estilo_vida?.some(x=>F.estilo.has(x)))return false;
+    if(F.estilo.size>0&&!c.estilo_vida?.some(x=>valores(F.estilo).includes(x)))return false;
     if(F.canje.size>0){
-      if(F.canje.has('No acepta canjes')&&c.acepta_canjes)return false;
-      if([...F.canje].some(v=>v!=='No acepta canjes')&&!c.canjes?.some(x=>[...F.canje].filter(v=>v!=='No acepta canjes').includes(x)))return false;
+      const sin=F.canje.has('No acepta canjes');
+      const otros=valores(new Set([...F.canje].filter(v=>v!=='No acepta canjes')));
+      const ok=(sin&&c.acepta_canjes===false)||(otros.length&&c.canjes?.some(x=>otros.includes(x)));
+      if(!ok)return false;
     }
     if(F.red.size>0){
       const redes=[];
@@ -716,12 +729,13 @@ function renderGrid(list){
   const g=document.getElementById('grid');
   if(!list.length){g.innerHTML='<div class="empty">Sin resultados. Probá con otros filtros.</div>';return;}
   g.innerHTML=list.map(c=>{
-    const name=c.nombre+(c.apellido?' '+c.apellido.charAt(0)+'.':'');
-    const tags=(c.categorias||[]).slice(0,2).map(t=>`<span class="tag">${t}</span>`).join('');
-    const fF=c.foto_perfil_url?`<img src="${c.foto_perfil_url}" alt="${name}" loading="lazy">`:`<div class="card-photo-ph">👤</div>`;
-    const fB=c.foto_cuerpo_url?`<img src="${c.foto_cuerpo_url}" alt="${name}" loading="lazy">`:`<div class="card-photo-ph">🧍</div>`;
+    const name=esc(c.nombre+(c.apellido?' '+c.apellido.charAt(0)+'.':''));
+    const tags=(c.categorias||[]).slice(0,2).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+    const cara=fotoUrl(c.foto_perfil_url||c.foto_cara_url),cuerpo=fotoUrl(c.foto_cuerpo_url);
+    const fF=cara?`<img src="${cara}" alt="${name}" loading="lazy">`:`<div class="card-photo-ph">👤</div>`;
+    const fB=cuerpo?`<img src="${cuerpo}" alt="${name}" loading="lazy">`:`<div class="card-photo-ph">🧍</div>`;
     const redes=[c.instagram&&'IG',c.tiktok&&'TT',c.youtube&&'YT'].filter(Boolean).map(r=>`<span class="rede-icon">${r}</span>`).join('');
-    return `<div class="card" onclick="openCreator(${c.id})">
+    return `<div class="card" onclick="openCreator(${Number(c.id)||0})">
       <div class="card-photos">
         <div class="card-photo front">${fF}</div>
         <div class="card-photo back">${fB}</div>
@@ -730,7 +744,7 @@ function renderGrid(list){
       </div>
       <div class="card-body">
         <div class="card-name">${name}</div>
-        <div class="card-country">${c.pais||''}</div>
+        <div class="card-country">${esc(c.pais)}</div>
         <div class="card-tags">${tags}</div>
       </div>
     </div>`;
@@ -742,32 +756,32 @@ function openCreator(id){
   const name=cur.nombre+(cur.apellido?' '+cur.apellido.charAt(0)+'.':'');
   document.getElementById('mName').textContent=name;
   document.getElementById('mMeta').textContent=[cur.pais,cur.genero].filter(Boolean).join(' · ');
-  document.getElementById('mCats').innerHTML=(cur.categorias||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('mCats').innerHTML=(cur.categorias||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
   document.getElementById('mSIG').textContent=cur.seguidores_ig||'—';
   document.getElementById('mSTT').textContent=cur.seguidores_tt||'—';
   document.getElementById('mEng').textContent=cur.engagement_ig||'—';
 
     lbPhotos=[];
-  [['mphCara',cur.foto_perfil_url,'Cara',0],['mphCuerpo',cur.foto_cuerpo_url,'Cuerpo entero',1]].forEach(([eid,url,lbl,lbIndex])=>{
+  [['mphCara',fotoUrl(cur.foto_perfil_url||cur.foto_cara_url),'Cara',0],['mphCuerpo',fotoUrl(cur.foto_cuerpo_url),'Cuerpo entero',1]].forEach(([eid,url,lbl,lbIndex])=>{
     const el=document.getElementById(eid);
     const svgFace='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
     const svgBody='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><line x1="12" y1="7" x2="12" y2="15"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="9" y1="22" x2="12" y2="15"/><line x1="15" y1="22" x2="12" y2="15"/></svg>';
     const ph=lbIndex===0?svgFace:svgBody;
-    if(url){el.innerHTML=`<img src="${url}" alt="${name}"><span class="modal-ph-label">${lbl}</span>`;lbPhotos.push({url,label:lbl});}
+    if(url){el.innerHTML=`<img src="${url}" alt="${esc(name)}"><span class="modal-ph-label">${lbl}</span>`;lbPhotos.push({url,label:lbl});}
     else el.innerHTML=`<div class="modal-ph-ph">${ph}</div><span class="modal-ph-label">${lbl}</span>`;
   });
 
   // Canjes banner
   const cw=document.getElementById('mCanjeWrap');
   if(cur.acepta_canjes&&cur.canjes?.length){
-    cw.innerHTML=`<div class="canje-banner acepta"><span class="canje-banner-icon">🤝</span><div><div>Acepta canjes</div><div class="chips-sm">${cur.canjes.map(t=>`<span class="chip-sm">${t}</span>`).join('')}</div></div></div>`;
+    cw.innerHTML=`<div class="canje-banner acepta"><span class="canje-banner-icon">🤝</span><div><div>Acepta canjes</div><div class="chips-sm">${cur.canjes.map(t=>`<span class="chip-sm">${esc(t)}</span>`).join('')}</div></div></div>`;
   } else if(cur.acepta_canjes===false){
     cw.innerHTML=`<div class="canje-banner no-acepta"><span class="canje-banner-icon">✕</span><div>No acepta canjes — solo contratación paga</div></div>`;
   } else cw.innerHTML='';
 
   if(cur.por_que_elegirme){document.getElementById('mPorQSec').style.display='';document.getElementById('mPorQ').textContent=cur.por_que_elegirme;}
   else document.getElementById('mPorQSec').style.display='none';
-  if(cur.estilo_vida?.length){document.getElementById('mEstiloSec').style.display='';document.getElementById('mEstilo').innerHTML=cur.estilo_vida.map(t=>`<span class="chip-sm">${t}</span>`).join('');}
+  if(cur.estilo_vida?.length){document.getElementById('mEstiloSec').style.display='';document.getElementById('mEstilo').innerHTML=cur.estilo_vida.map(t=>`<span class="chip-sm">${esc(t)}</span>`).join('');}
   else document.getElementById('mEstiloSec').style.display='none';
 
   const redesArr=[cur.instagram&&'Instagram',cur.tiktok&&'TikTok',cur.youtube&&'YouTube'].filter(Boolean);
@@ -800,49 +814,53 @@ function setCur(c){
 }
 
 function renderPayPal(){
-  [{el:'pp-conexion',amount:'250.00',label:'Conexión — Euforia'},{el:'pp-euforia',amount:'1050.00',label:'Plan Euforia'},{el:'pp-max',amount:'1750.00',label:'Euforia MAX'}].forEach(p=>{
+  // Si PayPal no carga (bloqueador, red), Mercado Pago igual tiene que aparecer.
+  if(typeof paypal!=='undefined')try{
+  [{el:'pp-conexion',amount:'250.00',label:'Conexión — Euforia',slug:'euforia-conexion'},{el:'pp-euforia',amount:'1050.00',label:'Plan Euforia',slug:'euforia-plan'},{el:'pp-max',amount:'1750.00',label:'Euforia MAX',slug:'euforia-max'}].forEach(p=>{
     const el=document.getElementById(p.el);if(!el)return;
     paypal.Buttons({
       style:{layout:'horizontal',color:'black',shape:'rect',label:'pay',height:36,tagline:false},
       createOrder(data,actions){return actions.order.create({purchase_units:[{description:p.label,amount:{value:p.amount,currency_code:'USD'}}]});},
-      onApprove(data,actions){return actions.order.capture().then(()=>{alert('Pago exitoso. Euforia te contacta en breve.');closePlans();});},
+      onApprove(data,actions){return actions.order.capture().then(()=>{
+        // Registro de ventas de COSMART: el servidor verifica la orden con PayPal y anota monto, vertical (Euforia) y plan.
+        avisarPlan(p.slug,'paypal','pagado',data.orderID);
+        try{fetch('https://cosmart-training-core.conglomeradocosmart.workers.dev/ventas/paypal-servicio',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({orderID:data.orderID,slug:p.slug})}).catch(()=>{});}catch(e){}
+        alert('Pago exitoso. Euforia te contacta en breve.');closePlans();});},
       onError(e){console.error(e);alert('Error en el pago. Intentá de nuevo.');}
     }).render('#'+p.el);
   });
+  }catch(e){console.error(e);}
   initMP();
 }
 
+// Aviso al CRM: qué marca eligió qué plan y para qué creadora (sin datos de pago).
+function avisarPlan(slug,medio,etapa,orderId){
+  const token=localStorage.getItem('euforia_brand_token');if(!token)return;
+  try{fetch(WORKER+'/api/plan-elegido',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({plan:slug,medio,etapa,creator_id:cur&&cur.id,order_id:orderId||null})}).catch(()=>{});}catch(e){}
+}
+// Mercado Pago (pago único de cada plan): la preferencia la arma el worker de pagos de COSMART con el monto
+// fijado del lado del servidor; Mercado Pago / Mercado Crédito / tarjetas se pagan en la pantalla de MP y vuelve acá.
+const MP_PAGOS='https://mp-productos-ganadores.conglomeradocosmart.workers.dev';
 async function initMP(){
-  const plans=[
-    {mpEl:'mp-conexion',amount:377500,label:'Conexión — Euforia'},
-    {mpEl:'mp-euforia',amount:1585500,label:'Plan Euforia'},
-    {mpEl:'mp-max',amount:2642500,label:'Euforia MAX'}
-  ];
-  for(const p of plans){
-    const el=document.getElementById(p.mpEl);if(!el)continue;
+  const plans=[{mpEl:'mp-conexion',slug:'euforia-conexion'},{mpEl:'mp-euforia',slug:'euforia-plan'},{mpEl:'mp-max',slug:'euforia-max'}];
+  await Promise.all(plans.map(async p=>{
+    const el=document.getElementById(p.mpEl);if(!el)return;
     try{
-      const r=await fetch(WORKER+'/api/mp-preference',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:p.label,unit_price:p.amount}),signal:AbortSignal.timeout(5000)});
-      const {preference_id}=await r.json();
-      const mp=new MercadoPago(MP_PUBLIC_KEY,{locale:'es-AR'});
-      await mp.bricks().create('wallet',p.mpEl,{
-        initialization:{preferenceId:preference_id},
-        customization:{texts:{valueProp:'smart_option'},visual:{buttonBackground:'default',borderRadius:'3px'}}
-      });
+      const r=await fetch(MP_PAGOS+'/preference',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(10000),
+        body:JSON.stringify({producto:p.slug,event_source_url:location.origin+location.pathname,client_user_agent:navigator.userAgent})});
+      const d=await r.json();
+      if(!r.ok||!d.init_point)throw new Error(d.error||'sin preferencia');
+      el.innerHTML='';
+      const a=document.createElement('a');
+      a.className='mp-btn-fallback';a.href=d.init_point;a.textContent='Pagar con Mercado Pago';
+      a.addEventListener('click',()=>avisarPlan(p.slug,'mercadopago','eligio'));
+      el.appendChild(a);
     }catch(e){
-      // Fallback: botón in-page que abre overlay MP
-      el.innerHTML=`<button class="mp-btn-fallback" onclick="openMPOverlay('${p.label}',${p.amount})">
-        Pagar con Mercado Pago
-      </button>`;
+      el.innerHTML='<p style="font-size:.7rem;color:#cfd6e4;margin:.4rem 0 0">Mercado Pago no está disponible en este momento. Escribinos a <a href="mailto:info@cosmart.com.ar" style="color:#5cb8e4">info@cosmart.com.ar</a>.</p>';
     }
-  }
+  }));
 }
-
-function openMPOverlay(label,amount){
-  const formattedAmount=amount.toLocaleString('es-AR');
-  document.getElementById('mpOverlayDesc').textContent=`${label} — $${formattedAmount} ARS. Hacé clic para pagar de forma segura con Mercado Pago.`;
-  document.getElementById('mpOverlayLink').href='https://www.mercadopago.com.ar';
-  document.getElementById('mpOverlay').classList.add('open');
-}
+function openMPOverlay(){}
 function closeMPOverlay(){document.getElementById('mpOverlay').classList.remove('open');}
 
 document.addEventListener('keydown',e=>{
@@ -859,8 +877,19 @@ document.getElementById('btnLogout').addEventListener('click',e=>{e.preventDefau
 
 checkAuth();
 load();
+(function(){
+  const est=new URLSearchParams(location.search).get('pago');if(!est)return;
+  const txt={ok:'¡Listo! Recibimos tu pago. Euforia te escribe en breve para arrancar.',pendiente:'Tu pago quedó pendiente en Mercado Pago. Te avisamos apenas se acredite.',error:'El pago no se completó. Podés intentarlo de nuevo desde "Contratar UGC".'}[est];
+  if(!txt)return;
+  const d=document.createElement('div');
+  d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:9999;background:#0d1b2e;color:#fff;border:1px solid #5cb8e4;padding:.9rem 1.2rem;border-radius:4px;font-size:.85rem;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+  d.textContent=txt;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),9000);
+  history.replaceState(null,'',location.pathname);
+})();
 // Los botones de pago (PayPal y Mercado Pago) se arman apenas carga la página, no al abrir los planes: al abrirlos ya están listos.
-if(!ppRendered&&typeof paypal!=='undefined'){try{renderPayPal();ppRendered=true;}catch(e){console.error(e);}}
+if(!ppRendered){try{renderPayPal();ppRendered=true;}catch(e){console.error(e);}}
 </script>
 <script defer src="https://cosmart.com.ar/cookie-banner.js"></script>
 </body>
