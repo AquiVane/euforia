@@ -323,9 +323,9 @@ input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
           </select>
         </div>
         <div class="field">
-          <label>Género</label>
-          <select id="genero">
-            <option>Femenino</option><option>Masculino</option><option>No binario</option><option>Otro</option>
+          <label>Género *</label>
+          <select id="genero" required>
+            <option value="">Elegí una opción</option><option>Femenino</option><option>Masculino</option><option>No binario</option><option>X</option><option>Prefiero no informar</option>
           </select>
         </div>
       </div>
@@ -671,6 +671,9 @@ document.getElementById('creatorForm').addEventListener('submit', async function
 
   if (!nombre || !apellido || !email || !instagram || !pais) {
     showError('Completá al menos nombre, apellido, email, país e Instagram.'); return;
+  }
+  if (!document.getElementById('genero').value) {
+    showError('Elegí tu género. Si preferís no decirlo, elegí «Prefiero no informar».'); return;
   }
   if (!edad || !localidad || !provincia) {
     showError('Completá tu edad, tu provincia y la ciudad o localidad donde vivís.'); return;
