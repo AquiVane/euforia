@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — `unirme`: fotos reducidas antes de subir
+- `reducirFoto()` en `unirme.html`: lado mayor 1400 px, JPG calidad 0,85 (si falla o no pesa menos, sube la original). Solo afecta altas nuevas; las fotos ya subidas siguen pesadas (ver HANDOFF de cosmart-workers, rama `claude/euforia-rotacion-semanal`).
+
 ## 21/12 (noche) — Acceso de prueba sin vencimiento (front)
 - Textos de `acceso-prueba` y `admin-referidos` actualizados: la cuenta de prueba no vence (worker: cosmart-workers rama `claude/euforia-prueba-permanente`, PR #69).
 
