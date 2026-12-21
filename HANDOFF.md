@@ -1,5 +1,12 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Video de ejemplo y «Por qué elegirla» sin links (rama `claude/euforia-video-y-texto`, apilada sobre `claude/euforia-panel-todos-los-filtros`)
+- `unirme`: bloque «Video de ejemplo (opcional)» (MP4/MOV/WEBM, máx. 30 s y 25 MB, controlados en el navegador; se sube a `/api/upload-video` y viaja como `video_key`; si falla, el alta sigue sin video) con aviso de que lo ven las marcas suscriptas; «Por qué elegirla» rechaza links (`textoConLink`) y dice «Sin links». `subir-foto`: mismo campo opcional de video (`/api/subir-video-perfil`).
+- `base`: si la creadora tiene video, botón «▶ Ver video» en la ficha: baja el video con el token de la marca (`Authorization`, sin token en la URL) y lo reproduce adentro.
+- `panel`: la ficha muestra el video (con «Quitar video») y el texto «Por qué elegirla» editable con «Guardar texto»; filtros nuevos «Video de ejemplo» y «Por qué elegirla con link» para encontrar los textos con link.
+- Costo/espacio: ver HANDOFF de `cosmart-workers` (tope 4 GB de videos; R2 gratis hasta 10 GB en TODA la cuenta).
+
+
 ## 21/12 (noche) — Panel: todos los filtros y Instagram/portfolio en el listado (rama `claude/euforia-panel-todos-los-filtros`)
 - `panel.html`: filtros nuevos (canjes, estilo de vida, redes cargadas, edita videos, alimentación, engagement, salir en la home, verificación, foto de cuerpo, pedido de foto por mail) sobre los que ya había (género, país, industrias, seguidores IG/TikTok, presupuesto, alta, estado, foto); el listado muestra Instagram y portfolio con link (clic en el link no abre la ficha) y el buscador también busca por TikTok y portfolio. Requiere `creadoras-resumen` ampliado (worker, rama del mismo nombre en `cosmart-workers`).
 

@@ -103,6 +103,8 @@ var FILT=[
  {k:'home',t:'Salir en la home',fn:function(c){return [c.home?'Aceptó':'No aceptó']}},
  {k:'verif',t:'Verificación',fn:function(c){return [c.verificada?'Verificada':'Sin verificar']}},
  {k:'cuerpo',t:'Foto de cuerpo',fn:function(c){return [c.con_foto_cuerpo?'Con foto de cuerpo':'Sin foto de cuerpo']}},
+ {k:'video',t:'Video de ejemplo',fn:function(c){return [c.con_video?'Con video':'Sin video']}},
+ {k:'linktexto',t:'«Por qué elegirla» con link',fn:function(c){return [c.link_texto?'Tiene link':'Sin link']}},
  {k:'pedido',t:'Pedido de foto por mail',fn:function(c){return [c.pedido_foto?'Recibió el pedido':'No lo recibió']}}
 ];
 FILT.forEach(function(d){F[d.k]=new Set();});
@@ -211,10 +213,17 @@ async function abrirFicha(id){
      +'<div class="sec"><b>Contacto</b><div class="kv">'+kv('Email',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+kv('WhatsApp',esc(c.whatsapp||''))+kv('Edad / localidad',esc([c.edad,c.localidad].filter(Boolean).join(' · ')))+'</div></div>'
      +'<div class="sec"><b>Redes y métricas</b><div class="kv">'+kv('Instagram',ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':esc(c.instagram||''))+kv('Seguidores IG',esc(c.seguidores_ig||''))+kv('TikTok',tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener">'+esc(c.tiktok)+'</a>':'')+kv('Seguidores TikTok',esc(c.seguidores_tt||''))+kv('YouTube',yt?'<a href="'+esc(yt)+'" target="_blank" rel="noopener">'+esc(c.youtube)+'</a>':'')+kv('Engagement IG',esc(c.engagement_ig||''))+kv('Portfolio',pt?'<a href="'+esc(pt)+'" target="_blank" rel="noopener">'+esc(c.portfolio_url)+'</a>':'')+kv('Otras redes',lista(c.redes))+'</div></div>'
      +'<div class="sec"><b>Contenido</b><div class="kv">'+kv('Industrias',lista(c.categorias))+kv('Acepta canjes',lista(c.canjes))+kv('Estilo de vida',lista(c.estilo_vida))+kv('Alimentación',esc(c.alimentacion||''))+kv('Edita sus videos',esc(c.edita_videos||''))+kv('Presupuesto por video',esc([c.presupuesto_usd?'USD '+c.presupuesto_usd:'',c.presupuesto_ars?'ARS '+c.presupuesto_ars:''].filter(Boolean).join(' · ')))+'</div></div>'
-     +'<div class="sec"><b>Por qué elegirla</b><p>'+esc(c.por_que_elegirme||'—')+'</p></div>'
+     +'<div class="sec"><b>Por qué elegirla (podés corregirlo)</b><textarea id="edPorQue" style="width:100%;min-height:90px;padding:.5rem;border:1px solid #cfc8bf;border-radius:4px;font-family:inherit;font-size:.9rem">'+esc(c.por_que_elegirme||'')+'</textarea><button class="chip" id="guardarPorQue" data-id="'+c.id+'" style="margin-top:.4rem">Guardar texto</button> <span id="edMsg" class="sub"></span></div>'
+     +(c.tiene_video?'<div class="sec"><b>Video de ejemplo</b><video id="fichaVideo" controls playsinline preload="metadata" style="width:100%;max-height:340px;border-radius:6px;background:#000"></video><button class="del" data-delvideo="'+c.id+'" style="margin-top:.5rem">Quitar video</button></div>':'')
      +'<div class="sec"><b>Experiencia</b><p>'+esc(c.experiencia||'—')+'</p></div>'
      +'<div class="sec"><b>Medidas (solo para campañas de ropa)</b><div class="kv">'+kv('Altura',esc(c.altura||''))+kv('Talle ropa / pantalón',esc([c.talle_ropa,c.talle_pantalon].filter(Boolean).join(' / ')))+kv('Busto / cintura / cadera',esc([c.busto,c.cintura,c.cadera].filter(Boolean).join(' / ')))+kv('Calzado',esc(c.numero_calzado||''))+'</div></div>'
      +(c.activa?'<button class="del" data-del="'+c.id+'">Eliminar perfil</button>':'');
+    if(c.tiene_video){
+      try{
+        var rv=await fetch(API+'/api/video?id='+c.id,{headers:{Authorization:'Bearer '+t}});
+        if(rv.ok){var bl=await rv.blob();var vv=document.getElementById('fichaVideo');if(vv)vv.src=URL.createObjectURL(bl);}
+      }catch(e2){}
+    }
   }catch(e){mb.innerHTML='<p class="msg">No se pudo abrir la ficha.</p>';}
 }
 document.addEventListener('click',function(e){
@@ -222,6 +231,24 @@ document.addEventListener('click',function(e){
   var fr=e.target.closest('.frow[data-id]');if(fr){abrirFicha(fr.dataset.id);return;}
   if(e.target.id==='mas'){MOSTRAR+=PAG;fichas();return;}
   if(e.target.id==='cerrar'||e.target.id==='ov'){document.getElementById('ov').classList.remove('on');return;}
+  var gp=e.target.closest('#guardarPorQue');
+  if(gp){
+    var txt=document.getElementById('edPorQue').value,idc=Number(gp.dataset.id),tk=localStorage.getItem('euforia_brand_token'),em=document.getElementById('edMsg');
+    em.textContent='Guardando…';
+    fetch(API+'/api/admin/creadora-editar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({id:idc,por_que_elegirme:txt})})
+      .then(function(r){if(!r.ok)throw 0;em.textContent='Guardado.';DATA.forEach(function(c){if(c.id===idc)c.link_texto=/(https?:\/\/|www\.|\w\.(com|ar|net|org|link|site|me|io|co|ly|app|be|tv|shop|store|info|bio)\b)/i.test(txt)?1:0;});pintar();})
+      .catch(function(){em.textContent='No se pudo guardar.';});
+    return;
+  }
+  var dv=e.target.closest('[data-delvideo]');
+  if(dv){
+    if(!confirm('¿Quitar el video de esta creadora?'))return;
+    var idv=Number(dv.dataset.delvideo),tk2=localStorage.getItem('euforia_brand_token');
+    fetch(API+'/api/admin/video-eliminar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk2},body:JSON.stringify({id:idv})})
+      .then(function(r){if(!r.ok)throw 0;DATA.forEach(function(c){if(c.id===idv)c.con_video=0;});document.getElementById('ov').classList.remove('on');pintar();})
+      .catch(function(){alert('No se pudo quitar el video.');});
+    return;
+  }
   var del=e.target.closest('[data-del]');
   if(del){if(!confirm('¿Eliminar este perfil? Deja de verse en la base y en la home.'))return;
     var id=Number(del.dataset.del),t=localStorage.getItem('euforia_brand_token');

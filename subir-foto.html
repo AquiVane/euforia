@@ -39,6 +39,7 @@ button:disabled{opacity:.6;cursor:wait}
     <p id="bajada"></p>
     <div id="bCara"><label for="fCara">Foto de cara<small>Primer plano y con buena luz · JPG o PNG · máx 5 MB</small></label><input id="fCara" type="file" accept="image/jpeg,image/png,image/webp"></div>
     <div id="bCuerpo"><label for="fCuerpo">Foto de cuerpo entero (opcional)<small>De pies a cabeza, ropa casual · JPG o PNG · máx 5 MB</small></label><input id="fCuerpo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div id="bVideo"><label for="fVideo">Video de ejemplo (opcional)<small>MP4 o MOV · hasta 30 segundos y 25 MB · lo ven las marcas suscriptas a Euforia dentro de la plataforma</small></label><input id="fVideo" type="file" accept="video/mp4,video/quicktime,video/webm"></div>
     <button id="btn" type="button">Subir foto</button>
     <p class="msg" id="msg"></p>
   </form>
@@ -82,6 +83,22 @@ async function subir(tipo,file){
   var d=await r.json().catch(function(){return {}});
   if(!r.ok)throw new Error(d.error||'No se pudo subir la foto.');
 }
+function duracionVideo(file){
+  return new Promise(function(resolve){var v=document.createElement('video'),u=URL.createObjectURL(file);v.preload='metadata';
+    v.onloadedmetadata=function(){URL.revokeObjectURL(u);resolve(isFinite(v.duration)?v.duration:null)};v.onerror=function(){URL.revokeObjectURL(u);resolve(null)};v.src=u;});
+}
+async function subirVideo(file){
+  var fd=new FormData();fd.append('id',ID);fd.append('t',T);fd.append('file',file);
+  var r=await fetch(API+'/api/subir-video-perfil',{method:'POST',body:fd});
+  var d=await r.json().catch(function(){return {}});
+  if(!r.ok)throw new Error(d.error||'No se pudo subir el video.');
+}
+$('fVideo').addEventListener('change',async function(){
+  var f=this.files[0];if(!f)return;var msg=$('msg'),p='';
+  if(f.size>25*1024*1024)p='El video pesa más de 25 MB. Probá con uno más corto o en calidad estándar.';
+  else{var d=await duracionVideo(f);if(d!==null&&d>31)p='El video dura más de 30 segundos. Elegí uno más corto.';}
+  if(p){this.value='';msg.textContent=p;msg.className='msg err';}else{msg.textContent='';}
+});
 $('btn').addEventListener('click',async function(){
   var msg=$('msg'),cara=$('fCara').files[0],cuerpo=$('fCuerpo').files[0];
   msg.className='msg';
@@ -91,6 +108,8 @@ $('btn').addEventListener('click',async function(){
   try{
     if(FALTA.cara&&cara)await subir('cara',cara);
     if(FALTA.cuerpo&&cuerpo)await subir('cuerpo',cuerpo);
+    var vid=$('fVideo').files[0];
+    if(vid)await subirVideo(vid);
     $('listoTxt').textContent='¡Listo, '+NOMBRE+'! Recibimos tu foto. Revisamos tu perfil en las próximas 48 horas.';ver('listo');
   }catch(e){msg.textContent=(e&&e.message)||'No se pudo subir. Probá de nuevo.';msg.className='msg err';$('btn').disabled=false;}
 });
