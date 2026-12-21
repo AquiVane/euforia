@@ -31,7 +31,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="box">
   <img src="/images/logo-euforia.png" alt="Euforia" width="161" height="26">
   <h1>Ver la base como marca (prueba)</h1>
-  <p>Entrás a la base de creadoras con una cuenta de marca de prueba, sin pagar. La cuenta vence sola a los 7 días.</p>
+  <p>Entrás a la base de creadoras con una cuenta de marca de prueba, sin pagar. La cuenta de prueba no vence.</p>
   <input id="clave" type="password" placeholder="Clave de prueba" autocomplete="off">
   <button id="btn" type="button">Entrar a la base</button>
   <p class="msg" id="msg"></p>
@@ -44,7 +44,7 @@ async function entrar(){
   if(!k){msg.textContent='Escribí la clave.';msg.className='msg err';return;}
   btn.disabled=true;msg.textContent='Generando acceso…';msg.className='msg';
   try{
-    var r=await fetch(API+'/api/admin/acceso-prueba',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':k},body:JSON.stringify({dias:7})});
+    var r=await fetch(API+'/api/admin/acceso-prueba',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':k},body:JSON.stringify({})});
     var d=await r.json();
     if(!r.ok||!d.auth_token){msg.textContent=d.error||'No se pudo generar el acceso.';msg.className='msg err';btn.disabled=false;return;}
     localStorage.setItem('euforia_brand_token',d.auth_token);

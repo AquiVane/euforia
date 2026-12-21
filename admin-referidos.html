@@ -75,7 +75,7 @@
 
   <div class="card">
     <strong>Ver la base como marca (prueba, sin pagar)</strong>
-    <p class="sub" style="margin:4px 0 0;">Te abre la base de creadoras con una cuenta de marca de prueba. No cobra nada, no avisa al CRM y vence sola a los 7 días.</p>
+    <p class="sub" style="margin:4px 0 0;">Te abre la base de creadoras con una cuenta de marca de prueba. No cobra nada, no avisa al CRM y no vence.</p>
     <button id="btnPruebaMarca" onclick="window.entrarComoMarca()">Entrar a la base como marca</button>
     <p id="marcaMsg" class="msg"></p>
   </div>
@@ -204,7 +204,7 @@ window.entrarComoMarca = async function () {
   msg.textContent = 'Generando acceso…'; msg.className = 'msg';
   try {
     const res = await fetch(`${API}/api/admin/acceso-prueba`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY }, body: JSON.stringify({ dias: 7 }),
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY }, body: JSON.stringify({}),
     });
     const d = await res.json();
     if (!res.ok || !d.auth_token) { msg.textContent = d.error || 'Error.'; msg.className = 'msg error'; return; }

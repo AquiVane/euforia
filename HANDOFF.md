@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Acceso de prueba sin vencimiento (front)
+- Textos de `acceso-prueba` y `admin-referidos` actualizados: la cuenta de prueba no vence (worker: cosmart-workers rama `claude/euforia-prueba-permanente`, PR #69).
+
 ## 21/12 (noche) — Página `acceso-prueba` (rama `claude/euforia-acceso-prueba-pagina`)
 - `/acceso-prueba` (noindex): Vaneh pone la clave de prueba (`ADMIN_PRUEBA_KEY` del `euforia-worker`, ver HANDOFF de `cosmart-workers`), el worker devuelve un token de marca de prueba (7 días) y la manda a `/base`. Requiere que el worker de cosmart-workers#68 esté desplegado y el secret cargado.
 
