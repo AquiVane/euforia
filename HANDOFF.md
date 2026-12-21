@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Género en el formulario (rama `claude/euforia-genero`)
+- `unirme`: «Género *» obligatorio con Femenino, Masculino, No binario, X y Prefiero no informar (antes: Femenino/Masculino/No binario/Otro, sin opción vacía: quien no lo tocaba quedaba como Femenino sin querer). La ficha de la marca no muestra «Prefiero no informar». Las creadoras anteriores pueden tener «Femenino» por defecto y «Otro»: no se tocó el dato.
+
 ## 21/12 (noche) — Provincia y localidad (rama `claude/euforia-provincia-localidad`)
 - `unirme`: campos «Provincia / estado» (con lista de provincias argentinas y texto libre para otros países) y «Ciudad o localidad donde vivís», obligatorios; se envían `provincia` y `localidad` (antes la localidad iba en un solo campo y el servidor la descartaba, ver HANDOFF de `cosmart-workers`).
 - `base`: la ficha de la marca muestra «País · Localidad, Provincia · Género» (por traslados). `panel`: filtro «Provincia» y sección «Ubicación» en la ficha.
