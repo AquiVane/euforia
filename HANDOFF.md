@@ -1,5 +1,11 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Planes, filtro de presupuesto y panel (rama `claude/euforia-planes-panel`)
+- `base.html` planes: pesos = USD × `tc` de `/api/precio` (`aplicarTC`, mismo cálculo que el cobro en `mp-productos-ganadores`; ver HANDOFF de `cosmart-workers`, rama `claude/euforia-planes-dolar`); «Pago único trimestral» / «Pago único semestral · 1 mes gratis» (más grande y legible); sin «stories por día» (nota «Incluye historias en cantidades a considerar según la propia creadora» y «*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS» en los 3 planes); plan Euforia «(semanales)»; Max «Hasta 4 reels» y «Hasta 5 historias»; con la modalidad «plataformas de la creadora» los planes se ocultan. **Pendiente:** plan de creadora «por única vez» (faltan nombre, precio y contenido de Vaneh).
+- `base.html`: filtro «Presupuesto por video» (USD; los presupuestos en ARS se pasan con el dólar del día; sin presupuesto no entra cuando hay filtro).
+- `panel.html`: filtros por seguidores de Instagram, de TikTok y presupuesto; los links de portfolio/YouTube/TikTok/Instagram se normalizan (portfolio sin `https://` abría `euforia.cosmart.com.ar/<link>`; un TikTok escrito como nombre con espacios abre la búsqueda de TikTok).
+- TikTok: el formulario decía «TikTok *» pero no se validaba; desde el 21/12 es opcional.
+
 ## 21/12 (noche) — Panel: fichas completas
 - `/panel` suma «Fichas completas»: listado (nombre, país, Instagram, seguidores, foto) que respeta los filtros y un buscador; al tocar una fila se abre la ficha entera (fotos, mail, WhatsApp, Instagram/TikTok/YouTube con link, seguidores, industrias, canjes, estilo de vida, presupuesto, por qué elegirla, experiencia, medidas) y el botón «Eliminar perfil». Usa `GET /api/admin/creadora?id=` (worker).
 
