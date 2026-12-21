@@ -1,5 +1,17 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Landing `/subir-foto`
+- Página noindex a la que lleva el mail «Falta tu foto para aprobar tu perfil»: link firmado `?id=&t=`; muestra solo los campos de foto que faltan (cara obligatoria, cuerpo opcional), reduce la foto antes de subir y confirma. Usa `GET /api/foto-pendiente` y `POST /api/subir-foto-perfil` (worker). El envío del mail es automático (cron diario del worker, ver HANDOFF de `cosmart-workers`).
+
+## 21/12 (noche) — Panel de control de creadoras (`/panel`)
+- Página `panel.html` (noindex): tarjetas (total, activas, con/sin foto, aceptan home) y gráficos de barras por género, país, industrias y altas por mes; cada barra y cada botón filtra y se combinan (el recuento de cada gráfico ignora su propio filtro). Usa la sesión de `/acceso-prueba` y `GET /api/admin/creadoras-resumen` (worker, PR cosmart-workers#71). `acceso-prueba` ahora ofrece «La base» o «El panel» en vez de redirigir solo a `/base`.
+
+## 21/12 (noche) — `unirme`: fotos reducidas antes de subir
+- `reducirFoto()` en `unirme.html`: lado mayor 1400 px, JPG calidad 0,85 (si falla o no pesa menos, sube la original). Solo afecta altas nuevas; las fotos ya subidas siguen pesadas (ver HANDOFF de cosmart-workers, rama `claude/euforia-rotacion-semanal`).
+
+## 21/12 (noche) — `base`: botón «Eliminar perfil» solo para la cuenta de prueba admin
+- Con la sesión de `/acceso-prueba` (marca `PRUEBA (admin)`), `/api/creators` devuelve `admin:true` y el modal de cada creadora muestra «Eliminar perfil» → `POST /api/admin/creator-eliminar {id}` (token de la cuenta de prueba): pone `activa=0` y `consiente_home=0` (no borra la fila; el mail sigue ocupado). Worker: cosmart-workers rama `claude/euforia-eliminar-creadora`.
+
 ## 21/12 (noche) — Acceso de prueba sin vencimiento (front)
 - Textos de `acceso-prueba` y `admin-referidos` actualizados: la cuenta de prueba no vence (worker: cosmart-workers rama `claude/euforia-prueba-permanente`, PR #69).
 

@@ -668,8 +668,25 @@ document.getElementById('creatorForm').addEventListener('submit', async function
   let foto_perfil_url = null;
   let foto_cuerpo_url = null;
 
+  // Reduce la foto antes de subirla (lado mayor 1400 px, JPG): las originales del celular pesan 2-5 MB
+  // y hacían lentas la home y la base. Si el navegador no puede (ej. HEIC), se sube la original.
+  async function reducirFoto(file) {
+    try {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch (e) { return file; }
+  }
+
   async function uploadPhoto(file, tipo) {
     try {
+      file = await reducirFoto(file);
       const form = new FormData();
       form.append('file', file);
       form.append('tipo', tipo);

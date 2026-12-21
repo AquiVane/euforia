@@ -48,8 +48,7 @@ async function entrar(){
     var d=await r.json();
     if(!r.ok||!d.auth_token){msg.textContent=d.error||'No se pudo generar el acceso.';msg.className='msg err';btn.disabled=false;return;}
     localStorage.setItem('euforia_brand_token',d.auth_token);
-    msg.textContent='Listo, abriendo la base…';msg.className='msg ok';
-    window.location.href='/base';
+    msg.className='msg ok';msg.innerHTML='Listo. ¿Adónde vamos? <a href="/base" style="color:#0d1b2e;font-weight:600">La base</a> · <a href="/panel" style="color:#0d1b2e;font-weight:600">El panel de control</a>';btn.disabled=false;
   }catch(e){msg.textContent='Error de conexión. Probá de nuevo.';msg.className='msg err';btn.disabled=false;}
 }
 btn.addEventListener('click',entrar);
