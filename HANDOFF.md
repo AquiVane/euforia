@@ -1,5 +1,9 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Precios de los planes nuevos (rama `claude/euforia-precios-planes`)
+- Aprobados por Vaneh: Conexión US$430, Euforia US$2.040 (cada 3 meses), Max US$5.940 (cada 6 meses; **sin** «1 mes gratis»); tachados al 75% off (US$1.720 / 8.160 / 23.760). Criterio: la creadora cobra US$100 / 85 / 70 por video según el plazo (rango US$70–100 que cobran) y COSMART se queda con el 30% (precio = costo de la creadora ÷ 0,70). Supuestos de contenido por mes: post/estático = 40% de un video, reel = video, 5 historias = 30% de un video. Margen real ~24% después de comisiones.
+- Se actualizaron `base.html` (USD, tachados, pesos de respaldo al `tc` 1.655 y botones de PayPal) y `mp-productos-ganadores` (`EUFORIA_PLANES_USD`).
+
 ## 21/12 (noche) — Plan de creadora «por única vez» = formulario personalizado (rama `claude/euforia-solicitud-creadora`)
 - Al elegir «Para publicar en las plataformas de la creadora» se oculta la grilla de planes y se despliega un formulario (rubro, producto/servicio, cantidad y duración de videos, tiempo de campaña, derechos de imagen, ADS, presupuesto OPCIONAL, Instagram, TikTok, qué comunicar, comentarios; suma la creadora que la marca estaba mirando). Envía `POST /api/solicitud-creadora` → mail «Solicitud de Creadora UGC — <marca>» a info@cosmart.com.ar (worker: cosmart-workers#75). Sin precio ni nombre de plan, a pedido de Vaneh.
 - Corrección: el plan Euforia vuelve a decir «(mensuales)» (Vaneh aclaró que las cantidades son mensuales, no semanales).

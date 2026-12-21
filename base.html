@@ -583,10 +583,10 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <!-- CONEXIÓN -->
       <div class="plan-card">
         <div class="plan-name">Conexión</div>
-        <div class="plan-price-tachado plan-price-tachado-usd">US$980</div>
-        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="980">$1.480.000</div>
-        <div class="plan-price-usd"><sup>US$</sup>250</div>
-        <div class="plan-price-ars" data-usd="250"><sup>$</sup>377.500</div>
+        <div class="plan-price-tachado plan-price-tachado-usd">US$1.720</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="1720">$2.846.600</div>
+        <div class="plan-price-usd"><sup>US$</sup>430</div>
+        <div class="plan-price-ars" data-usd="430"><sup>$</sup>711.650</div>
         <div class="plan-cycle">Pago único · Válido 1 mes</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
@@ -607,10 +607,10 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <div class="plan-card featured">
         <div class="plan-badge">Más elegido</div>
         <div class="plan-name">Euforia</div>
-        <div class="plan-price-tachado plan-price-tachado-usd">US$4.100</div>
-        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="4100">$6.200.000</div>
-        <div class="plan-price-usd"><sup>US$</sup>1.050</div>
-        <div class="plan-price-ars" data-usd="1050"><sup>$</sup>1.585.500</div>
+        <div class="plan-price-tachado plan-price-tachado-usd">US$8.160</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="8160">$13.504.800</div>
+        <div class="plan-price-usd"><sup>US$</sup>2.040</div>
+        <div class="plan-price-ars" data-usd="2040"><sup>$</sup>3.376.200</div>
         <div class="plan-cycle">Pago único trimestral</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
@@ -630,11 +630,11 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
       <!-- MAX -->
       <div class="plan-card">
         <div class="plan-name">Euforia MAX</div>
-        <div class="plan-price-tachado plan-price-tachado-usd">US$6.900</div>
-        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="6900">$10.350.000</div>
-        <div class="plan-price-usd"><sup>US$</sup>1.750</div>
-        <div class="plan-price-ars" data-usd="1750"><sup>$</sup>2.642.500</div>
-        <div class="plan-cycle">Pago único semestral · 1 mes gratis</div>
+        <div class="plan-price-tachado plan-price-tachado-usd">US$23.760</div>
+        <div class="plan-price-tachado plan-price-tachado-ars" data-usd="23760">$39.322.800</div>
+        <div class="plan-price-usd"><sup>US$</sup>5.940</div>
+        <div class="plan-price-ars" data-usd="5940"><sup>$</sup>9.830.700</div>
+        <div class="plan-cycle">Pago único semestral</div>
         <div class="plan-div"></div>
         <ul class="plan-features">
           <li>Creadora inhouse para tu marca</li>
@@ -906,7 +906,7 @@ function setCur(c){
 function renderPayPal(){
   // Si PayPal no carga (bloqueador, red), Mercado Pago igual tiene que aparecer.
   if(typeof paypal!=='undefined')try{
-  [{el:'pp-conexion',amount:'250.00',label:'Conexión — Euforia',slug:'euforia-conexion'},{el:'pp-euforia',amount:'1050.00',label:'Plan Euforia',slug:'euforia-plan'},{el:'pp-max',amount:'1750.00',label:'Euforia MAX',slug:'euforia-max'}].forEach(p=>{
+  [{el:'pp-conexion',amount:'430.00',label:'Conexión — Euforia',slug:'euforia-conexion'},{el:'pp-euforia',amount:'2040.00',label:'Plan Euforia',slug:'euforia-plan'},{el:'pp-max',amount:'5940.00',label:'Euforia MAX',slug:'euforia-max'}].forEach(p=>{
     const el=document.getElementById(p.el);if(!el)return;
     paypal.Buttons({
       style:{layout:'horizontal',color:'black',shape:'rect',label:'pay',height:36,tagline:false},
