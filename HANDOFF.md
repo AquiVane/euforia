@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 — Ancho del pago igual al de las tarjetas
+- `suscripcion` (≥900 px): el cuadro de pago mide lo mismo que las 2 tarjetas juntas (616 px), con columna del precio de 230 px.
+
 ## 21/12 — Logo, favicon y layout de suscripción (rama `claude/keen-heisenberg-spvebr`)
 - Favicon: era el imán de COSMART; ahora es la E sola de Euforia (`images/favicon-*.png` + `.ico`, sacada del logo).
 - Logo: archivo `images/logo-euforia.png` (recortado, E a color, letras azul marino) en vez del PNG base64 con `filter:brightness(0)` que lo dejaba negro y diminuto. Usado en `suscripcion` y `base` (en `base` móvil 24 px, sin probar logueada).
