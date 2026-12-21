@@ -700,11 +700,13 @@ function valores(set){return [...set].flatMap(v=>String(v).split('|'));}
 // Todo lo que escribe la creadora se muestra escapado (evita que un perfil meta código en la página de las marcas)
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function fotoUrl(u){return /^https:\/\//.test(String(u||''))?esc(u):'';}
+// El país se guarda con la bandera ("🇦🇷 Argentina"): se compara sin ella (antes el filtro de país nunca coincidía).
+function paisNombre(p){return String(p||'').replace(/^[^\p{L}]+/u,'').trim();}
 function applyFilters(){
   const q=document.getElementById('search').value.toLowerCase();
   const res=all.filter(c=>{
     if(F.cat.size>0&&!c.categorias?.some(x=>valores(F.cat).includes(x)))return false;
-    if(F.pais.size>0&&!F.pais.has(c.pais))return false;
+    if(F.pais.size>0&&!F.pais.has(paisNombre(c.pais)))return false;
     if(F.estilo.size>0&&!c.estilo_vida?.some(x=>valores(F.estilo).includes(x)))return false;
     if(F.canje.size>0){
       const sin=F.canje.has('No acepta canjes');
@@ -716,6 +718,7 @@ function applyFilters(){
       const redes=[];
       if(c.instagram)redes.push('Instagram');if(c.tiktok)redes.push('TikTok');
       if(c.youtube)redes.push('YouTube');if(c.pinterest)redes.push('Pinterest');
+      if(c.facebook)redes.push('Facebook');if(c.twitch)redes.push('Twitch');
       if(!redes.some(r=>F.red.has(r)))return false;
     }
     if(q){

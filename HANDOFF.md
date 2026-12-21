@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — `base`: filtros de país y redes (rama `claude/euforia-filtros-base`)
+- El filtro de País nunca coincidía: `creators.pais` se guarda con bandera («🇦🇷 Argentina») y el chip valía «Argentina». Ahora se compara sin la bandera (`paisNombre`). El filtro de redes ignoraba Facebook y Twitch: agregados. Probado con 3 creadoras de ejemplo (país, Facebook, Twitch, rubro, canjes, limpiar).
+
 ## 21/12 (noche) — Landing `/subir-foto`
 - Página noindex a la que lleva el mail «Falta tu foto para aprobar tu perfil»: link firmado `?id=&t=`; muestra solo los campos de foto que faltan (cara obligatoria, cuerpo opcional), reduce la foto antes de subir y confirma. Usa `GET /api/foto-pendiente` y `POST /api/subir-foto-perfil` (worker). El envío del mail es automático (cron diario del worker, ver HANDOFF de `cosmart-workers`).
 
