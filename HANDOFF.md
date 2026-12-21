@@ -1,6 +1,6 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
-## 21/12 — Arreglos marcas y creadoras (rama `claude/euforia-arreglos-marcas`, PR en borrador, SIN mergear)
+## 21/12 — Arreglos marcas y creadoras (PR #3 mergeado y publicado el 21/12, workers desplegados antes)
 Revisión pedida por Vaneh (21/12). Va junto con la rama del mismo nombre en `cosmart-workers` (euforia-worker + mp-productos-ganadores): **desplegar los workers ANTES de mergear este front**.
 - `suscripcion`: si PayPal no carga, Mercado Pago igual se arma (antes el error de `paypal.Buttons` cortaba todo el script); validación de email/privacidad en `onClick` de PayPal; casillero de privacidad ya no viene tildado; textos chicos del recuadro azul con contraste legible; separador "o" oculto.
 - `base`: botón del cartel → `/suscripcion` (antes `/#suscribirse`, ancla inexistente); foto de cara (`foto_perfil_url || foto_cara_url`); los ejemplos (MOCK) solo en local; filtros con los mismos valores que `unirme` (chip con varios valores separados por `|`; "Sin canjes" usa `acepta_canjes`); textos de creadoras escapados (`esc()`); planes: Mercado Pago por `mp-productos-ganadores /preference` (producto `euforia-conexion|plan|max`, monto fijo del servidor, botón a `init_point`, vuelve con `?pago=`), PayPal y MP avisan al CRM qué plan y qué creadora (`/api/plan-elegido`). Incluye el commit pendiente de `claude/ventas-servicios` (PayPal → `/ventas/paypal-servicio`).
