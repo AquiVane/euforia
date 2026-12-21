@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — `base`: filtros de país y redes (rama `claude/euforia-filtros-base`)
+- El filtro de País nunca coincidía: `creators.pais` se guarda con bandera («🇦🇷 Argentina») y el chip valía «Argentina». Ahora se compara sin la bandera (`paisNombre`). El filtro de redes ignoraba Facebook y Twitch: agregados. Probado con 3 creadoras de ejemplo (país, Facebook, Twitch, rubro, canjes, limpiar).
+
 ## 21/12 (noche) — Acceso de prueba sin vencimiento (front)
 - Textos de `acceso-prueba` y `admin-referidos` actualizados: la cuenta de prueba no vence (worker: cosmart-workers rama `claude/euforia-prueba-permanente`, PR #69).
 
