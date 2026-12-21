@@ -43,7 +43,7 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
 #fichas{margin-top:1rem}
 .fbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
 .fbar input{flex:1;min-width:200px;padding:.6rem .8rem;border:1px solid #cfc8bf;border-radius:4px;font-size:.95rem}
-.frow{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(90px,1fr) minmax(110px,1fr) 90px 60px;gap:.5rem;align-items:center;padding:.55rem .6rem;border-bottom:1px solid #eee7df;font-size:.88rem;cursor:pointer}
+.frow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,.9fr) minmax(110px,1fr) minmax(100px,1fr) 90px 50px;gap:.5rem;align-items:center;padding:.55rem .6rem;border-bottom:1px solid #eee7df;font-size:.88rem;cursor:pointer}
 .frow:hover{background:#f9f6f2}.fhead{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#4a4a4a;cursor:default}.fhead:hover{background:none}
 .tag{display:inline-block;font-size:.72rem;border-radius:99px;padding:.05rem .5rem;border:1px solid #cfc8bf;color:#4a4a4a}.tag.no{border-color:#b3261e;color:#b3261e}
 .more{display:block;margin:.8rem auto;padding:.6rem 1.2rem}
@@ -78,11 +78,12 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
       <div class="box"><h2>Seguidores en TikTok</h2><div id="g-sigtt"></div></div>
       <div class="box"><h2>Presupuesto por video</h2><div id="g-pres"></div></div>
       <div class="box"><h2>Altas por mes</h2><div id="g-mes"></div></div>
+      <div id="extra" style="display:contents"></div>
     </div>
     <div class="box" id="fichas">
       <h2>Fichas completas</h2>
-      <div class="fbar"><input id="q" type="search" placeholder="Buscar por nombre, Instagram o país…"><span class="sub" id="fcount" style="margin:0"></span></div>
-      <div class="frow fhead"><span>Nombre</span><span>País</span><span>Instagram</span><span class="c4">Seguidores</span><span class="c5">Foto</span></div>
+      <div class="fbar"><input id="q" type="search" placeholder="Buscar por nombre, Instagram, TikTok, portfolio o país…"><span class="sub" id="fcount" style="margin:0"></span></div>
+      <div class="frow fhead"><span>Nombre</span><span>País</span><span>Instagram</span><span class="c3">Portfolio</span><span class="c4">Seguidores</span><span class="c5">Foto</span></div>
       <div id="flist"></div>
       <button class="chip more" id="mas" style="display:none">Ver más</button>
     </div>
@@ -92,6 +93,19 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
 <script>
 var API='https://euforia-worker.conglomeradocosmart.workers.dev';
 var DATA=[],TC=1500,F={estado:null,foto:null,genero:new Set(),pais:new Set(),ind:new Set(),mes:new Set(),sigIG:new Set(),sigTT:new Set(),pres:new Set()};
+var FILT=[
+ {k:'canje',t:'Acepta canjes en',fn:function(c){return c.canjes&&c.canjes.length?c.canjes:['No indicó']}},
+ {k:'estilo',t:'Estilo de vida',fn:function(c){return c.estilo_vida&&c.estilo_vida.length?c.estilo_vida:['No indicó']}},
+ {k:'redes',t:'Redes que cargó',fn:function(c){var a=[];if(c.instagram)a.push('Instagram');if(c.tiktok)a.push('TikTok');if(c.youtube)a.push('YouTube');if(c.portfolio_url)a.push('Portfolio');return a.length?a:['Ninguna']}},
+ {k:'edita',t:'Edita sus videos',fn:function(c){return [c.edita_videos||'Sin dato']}},
+ {k:'alim',t:'Alimentación',fn:function(c){return [c.alimentacion||'Sin dato']}},
+ {k:'engag',t:'Engagement de Instagram',fn:function(c){return [c.engagement_ig?'Cargó el dato':'Sin dato']}},
+ {k:'home',t:'Salir en la home',fn:function(c){return [c.home?'Aceptó':'No aceptó']}},
+ {k:'verif',t:'Verificación',fn:function(c){return [c.verificada?'Verificada':'Sin verificar']}},
+ {k:'cuerpo',t:'Foto de cuerpo',fn:function(c){return [c.con_foto_cuerpo?'Con foto de cuerpo':'Sin foto de cuerpo']}},
+ {k:'pedido',t:'Pedido de foto por mail',fn:function(c){return [c.pedido_foto?'Recibió el pedido':'No lo recibió']}}
+];
+FILT.forEach(function(d){F[d.k]=new Set();});
 var ORD_SEG=['0 – 1.000','1.000 – 5.000','5.000 – 10.000','10.000 – 30.000','30.000 – 100.000','100.000+','Sin dato'];
 var ORD_PRES=['Hasta US$50','US$50 a 100','US$100 a 250','US$250 a 500','Más de US$500','Sin dato'];
 fetch(API+'/api/precio').then(function(r){return r.json()}).then(function(p){if(p&&p.tc>100){TC=Number(p.tc);if(DATA.length)pintar();}}).catch(function(){});
@@ -118,6 +132,7 @@ function pasa(c,omit){
   if(omit!=='sigIG'&&F.sigIG.size&&!F.sigIG.has(c.seguidores_ig||'Sin dato'))return false;
   if(omit!=='sigTT'&&F.sigTT.size&&!F.sigTT.has(c.seguidores_tt||'Sin dato'))return false;
   if(omit!=='pres'&&F.pres.size&&!F.pres.has(binPres(c)))return false;
+  for(var i=0;i<FILT.length;i++){var d=FILT[i];if(omit!==d.k&&F[d.k].size&&!d.fn(c).some(function(v){return F[d.k].has(v)}))return false;}
   return true;
 }
 function cuenta(lista,fn){var m={};lista.forEach(function(c){fn(c).forEach(function(k){m[k]=(m[k]||0)+1;});});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
@@ -141,7 +156,7 @@ function pintar(){
   var b='';
   [['estado','activas','Activas'],['estado','ocultas','Ocultas'],['foto','con','Con foto'],['foto','sin','Sin foto']].forEach(function(x){
     b+='<button class="chip'+(F[x[0]]===x[1]?' on':'')+'" data-t="'+x[0]+'" data-v="'+x[1]+'">'+x[2]+'</button>';});
-  var hay=F.estado!==null||F.foto!==null||F.genero.size||F.pais.size||F.ind.size||F.mes.size||F.sigIG.size||F.sigTT.size||F.pres.size;
+  var hay=F.estado!==null||F.foto!==null||F.genero.size||F.pais.size||F.ind.size||F.mes.size||F.sigIG.size||F.sigTT.size||F.pres.size||FILT.some(function(d){return F[d.k].size});
   if(hay)b+='<button class="chip x" id="limpiar">Quitar filtros</button>';
   document.getElementById('bar').innerHTML=b;
   grafico('g-genero','genero',function(c){return [c.genero||'Sin dato']},'genero');
@@ -151,6 +166,9 @@ function pintar(){
   grafico('g-sigig','sigIG',function(c){return [c.seguidores_ig||'Sin dato']},'sigIG',ORD_SEG);
   grafico('g-sigtt','sigTT',function(c){return [c.seguidores_tt||'Sin dato']},'sigTT',ORD_SEG);
   grafico('g-pres','pres',function(c){return [binPres(c)]},'pres',ORD_PRES);
+  var ex=document.getElementById('extra');
+  if(!ex.children.length){ex.innerHTML=FILT.map(function(d){return '<div class="box"><h2>'+esc(d.t)+'</h2><div id="g-x-'+d.k+'"></div></div>';}).join('');}
+  FILT.forEach(function(d){grafico('g-x-'+d.k,d.k,d.fn,d.k);});
   fichas();
 }
 document.addEventListener('click',function(e){
@@ -158,7 +176,7 @@ document.addEventListener('click',function(e){
   if(r){var c=r.dataset.c,k=r.dataset.k;if(F[c].has(k))F[c].delete(k);else F[c].add(k);pintar();return;}
   var ch=e.target.closest('.chip');
   if(!ch)return;
-  if(ch.id==='limpiar'){F.estado=null;F.foto=null;F.genero.clear();F.pais.clear();F.ind.clear();F.mes.clear();F.sigIG.clear();F.sigTT.clear();F.pres.clear();}
+  if(ch.id==='limpiar'){F.estado=null;F.foto=null;F.genero.clear();F.pais.clear();F.ind.clear();F.mes.clear();F.sigIG.clear();F.sigTT.clear();F.pres.clear();FILT.forEach(function(d){F[d.k].clear()});}
   else{var t=ch.dataset.t,v=ch.dataset.v;F[t]=(F[t]===v)?null:v;}
   pintar();
 });
@@ -170,10 +188,11 @@ function tkUrl(h){h=String(h||'').trim();if(!h)return '';if(/tiktok\.com/i.test(
 function ytUrl(h){h=String(h||'').trim();if(!h)return '';if(/youtube\.com|youtu\.be/i.test(h))return conEsquema(h);if(/\s/.test(h))return 'https://www.youtube.com/results?search_query='+encodeURIComponent(h);return 'https://www.youtube.com/@'+h.replace(/^@/,'');}
 function fichas(){
   var q=(document.getElementById('q').value||'').toLowerCase().trim();
-  var vis=DATA.filter(function(c){return pasa(c)}).filter(function(c){return !q||[c.nombre,c.apellido,c.instagram,c.pais].join(' ').toLowerCase().indexOf(q)>-1;});
+  var vis=DATA.filter(function(c){return pasa(c)}).filter(function(c){return !q||[c.nombre,c.apellido,c.instagram,c.tiktok,c.portfolio_url,c.pais].join(' ').toLowerCase().indexOf(q)>-1;});
   document.getElementById('fcount').textContent=vis.length+' fichas';
   var h='';vis.slice(0,MOSTRAR).forEach(function(c){
-    h+='<div class="frow" data-id="'+c.id+'"><span><b>'+esc(c.nombre+' '+c.apellido)+'</b></span><span>'+esc(c.pais||'—')+'</span><span>'+esc(c.instagram||'—')+'</span><span class="c4">'+esc(c.seguidores_ig||'—')+'</span><span class="c5">'+(c.con_foto?'<span class="tag">con</span>':'<span class="tag no">sin</span>')+'</span></div>';});
+    var igl=igUrl(c.instagram),pl=conEsquema(c.portfolio_url);
+    h+='<div class="frow" data-id="'+c.id+'"><span><b>'+esc(c.nombre+' '+c.apellido)+'</b></span><span>'+esc(c.pais||'—')+'</span><span>'+(igl?'<a href="'+esc(igl)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':esc(c.instagram||'—'))+'</span><span class="c3">'+(pl?'<a href="'+esc(pl)+'" target="_blank" rel="noopener">'+esc(c.portfolio_url.replace(/^https?:\/\//i,'').slice(0,32))+'</a>':'—')+'</span><span class="c4">'+esc(c.seguidores_ig||'—')+'</span><span class="c5">'+(c.con_foto?'<span class="tag">con</span>':'<span class="tag no">sin</span>')+'</span></div>';});
   document.getElementById('flist').innerHTML=h||'<p class="sub">No hay fichas con esos filtros.</p>';
   document.getElementById('mas').style.display=vis.length>MOSTRAR?'block':'none';
 }
@@ -199,6 +218,7 @@ async function abrirFicha(id){
   }catch(e){mb.innerHTML='<p class="msg">No se pudo abrir la ficha.</p>';}
 }
 document.addEventListener('click',function(e){
+  if(e.target.closest('.frow a'))return;
   var fr=e.target.closest('.frow[data-id]');if(fr){abrirFicha(fr.dataset.id);return;}
   if(e.target.id==='mas'){MOSTRAR+=PAG;fichas();return;}
   if(e.target.id==='cerrar'||e.target.id==='ov'){document.getElementById('ov').classList.remove('on');return;}
