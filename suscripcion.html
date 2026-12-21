@@ -360,7 +360,8 @@ function crearCardBrick(amount) { return bricksBuilder.create('cardPayment', 'ca
     onSubmit: function(formData) {
       if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return Promise.reject(); }
       var f = getFields();
-      if (!f.email) { showError('Ingresa tu email antes de pagar'); return; }
+      if (!f.email || f.email.indexOf('@') < 1) { showError('Ingresá tu email antes de pagar.'); document.getElementById('f-email').focus(); return Promise.reject(); }
+      document.getElementById('pay-error').style.display = 'none';
       return fetch(WORKER_URL + '/api/mp-subscription', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

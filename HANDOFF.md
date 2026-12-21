@@ -2,7 +2,7 @@
 
 ## 21/12 — Fix botón de tarjeta de PayPal (rama `claude/keen-heisenberg-spvebr`)
 - `suscripcion.html`: con el email vacío, `createSubscription` devolvía `undefined`, PayPal tiraba `onError` y el cartel genérico "Error en el pago con PayPal" tapaba el mensaje real. Ahora la validación (privacidad + email) va en `onClick` con `actions.reject()/resolve()`, antes de abrir PayPal; `createSubscription` solo crea la suscripción. Cubre el botón amarillo y el azul/negro de tarjeta.
-- Pendiente avisado a Vaneh: el Brick de Mercado Pago (`onSubmit`) tiene el mismo patrón (devuelve `undefined` si falta el email); no se tocó por no estar pedido.
+- Mismo arreglo en el Brick de Mercado Pago (`onSubmit`): si falta el email muestra el aviso y devuelve `Promise.reject()` (antes `undefined`, el botón quedaba colgado).
 
 ## 03/12 — SEO y copy público (rama `claude/seo-copy-euforia`, PR en borrador, sin mergear)
 - Copy comercial sin menciones a si hay o no intermediarios: portada («Encontrá creadoras UGC alineadas con tu marca y explorá sus perfiles»), `suscripcion` (hero y «Contacto gestionado»). Proceso de contacto, contratos y pagos sin cambios.
