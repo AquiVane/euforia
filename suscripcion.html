@@ -61,7 +61,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 
 .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;text-decoration:none}
-.logo-img{height:38px;width:auto;display:block}
+.logo-img{height:26px;width:auto;display:block}
 .topbar-back{font-family:var(--FU);font-size:.6rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:.4rem;transition:color .2s}
 .topbar-back:hover{color:var(--text)}
 
@@ -104,7 +104,8 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .mp-btn{width:100%;font-family:var(--FU);font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:#009ee3;border:none;padding:.85rem 1rem;cursor:pointer;border-radius:3px;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:.45rem}
 .mp-btn:hover{background:#0088cc}
 
-#paypal-sub-btn{min-height:150px;overflow:visible}
+#paypal-sub-btn{min-height:160px;overflow:visible}
+#paypal-sub-btn .paypal-buttons,#paypal-sub-btn iframe{min-height:150px!important}
 @media(min-width:900px){
   .checkout-wrap{max-width:680px}
   .checkout-box{display:grid;grid-template-columns:230px 1fr;align-items:stretch}
@@ -126,7 +127,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
   .hero{padding:3rem 1.5rem 2rem}
   .includes,.checkout-wrap{padding-left:1.2rem;padding-right:1.2rem}
   .topbar{padding:0 1.2rem}
-  .logo-img{height:27px}
+  .logo-img{height:26px}
   .topbar-back{font-size:.52rem;letter-spacing:.08em;white-space:nowrap}
   .includes-grid{grid-template-columns:1fr}
 }
@@ -137,7 +138,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 
 <header class="topbar">
   <a class="logo" href="index.html">
-    <img class="logo-img" alt="Euforia" src="/images/logo-euforia.png" width="236" height="38">
+    <img class="logo-img" alt="Euforia" src="/images/logo-euforia.png" width="161" height="26">
   </a>
   <a class="topbar-back" href="base.html">
     &#8592; Ver base de creadoras
