@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Landing `/subir-foto`
+- Página noindex a la que lleva el mail «Falta tu foto para aprobar tu perfil»: link firmado `?id=&t=`; muestra solo los campos de foto que faltan (cara obligatoria, cuerpo opcional), reduce la foto antes de subir y confirma. Usa `GET /api/foto-pendiente` y `POST /api/subir-foto-perfil` (worker). El envío del mail es automático (cron diario del worker, ver HANDOFF de `cosmart-workers`).
+
 ## 21/12 (noche) — Panel de control de creadoras (`/panel`)
 - Página `panel.html` (noindex): tarjetas (total, activas, con/sin foto, aceptan home) y gráficos de barras por género, país, industrias y altas por mes; cada barra y cada botón filtra y se combinan (el recuento de cada gráfico ignora su propio filtro). Usa la sesión de `/acceso-prueba` y `GET /api/admin/creadoras-resumen` (worker, PR cosmart-workers#71). `acceso-prueba` ahora ofrece «La base» o «El panel» en vez de redirigir solo a `/base`.
 
