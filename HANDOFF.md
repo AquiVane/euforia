@@ -1,5 +1,9 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Plan de creadora «por única vez» = formulario personalizado (rama `claude/euforia-solicitud-creadora`)
+- Al elegir «Para publicar en las plataformas de la creadora» se oculta la grilla de planes y se despliega un formulario (rubro, producto/servicio, cantidad y duración de videos, tiempo de campaña, derechos de imagen, ADS, presupuesto OPCIONAL, Instagram, TikTok, qué comunicar, comentarios; suma la creadora que la marca estaba mirando). Envía `POST /api/solicitud-creadora` → mail «Solicitud de Creadora UGC — <marca>» a info@cosmart.com.ar (worker: cosmart-workers#75). Sin precio ni nombre de plan, a pedido de Vaneh.
+- Corrección: el plan Euforia vuelve a decir «(mensuales)» (Vaneh aclaró que las cantidades son mensuales, no semanales).
+
 ## 21/12 (noche) — Planes, filtro de presupuesto y panel (rama `claude/euforia-planes-panel`)
 - `base.html` planes: pesos = USD × `tc` de `/api/precio` (`aplicarTC`, mismo cálculo que el cobro en `mp-productos-ganadores`; ver HANDOFF de `cosmart-workers`, rama `claude/euforia-planes-dolar`); «Pago único trimestral» / «Pago único semestral · 1 mes gratis» (más grande y legible); sin «stories por día» (nota «Incluye historias en cantidades a considerar según la propia creadora» y «*Incluye derecho a uso de imagen por el tiempo que dura el plan, incluyendo ADS» en los 3 planes); plan Euforia «(semanales)»; Max «Hasta 4 reels» y «Hasta 5 historias»; con la modalidad «plataformas de la creadora» los planes se ocultan. **Pendiente:** plan de creadora «por única vez» (faltan nombre, precio y contenido de Vaneh).
 - `base.html`: filtro «Presupuesto por video» (USD; los presupuestos en ARS se pasan con el dólar del día; sin presupuesto no entra cuando hay filtro).
