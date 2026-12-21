@@ -40,6 +40,24 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
 .num{text-align:right;color:#0d1b2e;font-weight:600}
 .msg{padding:2rem 1rem;text-align:center;font-size:.95rem}
 .msg a{color:#b4531a}
+#fichas{margin-top:1rem}
+.fbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
+.fbar input{flex:1;min-width:200px;padding:.6rem .8rem;border:1px solid #cfc8bf;border-radius:4px;font-size:.95rem}
+.frow{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(90px,1fr) minmax(110px,1fr) 90px 60px;gap:.5rem;align-items:center;padding:.55rem .6rem;border-bottom:1px solid #eee7df;font-size:.88rem;cursor:pointer}
+.frow:hover{background:#f9f6f2}.fhead{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#4a4a4a;cursor:default}.fhead:hover{background:none}
+.tag{display:inline-block;font-size:.72rem;border-radius:99px;padding:.05rem .5rem;border:1px solid #cfc8bf;color:#4a4a4a}.tag.no{border-color:#b3261e;color:#b3261e}
+.more{display:block;margin:.8rem auto;padding:.6rem 1.2rem}
+.ov{position:fixed;inset:0;background:rgba(10,15,25,.55);display:none;align-items:flex-start;justify-content:center;padding:1rem;overflow:auto;z-index:50}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:8px;max-width:760px;width:100%;padding:1.3rem;position:relative;margin:auto}
+.modal h3{font-size:1.25rem;color:#0d1b2e;margin-bottom:.2rem}
+.cerrar{position:absolute;top:.6rem;right:.8rem;border:none;background:none;font-size:1.6rem;cursor:pointer;color:#333}
+.fotos{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}.fotos img{height:200px;width:auto;max-width:100%;border-radius:6px;border:1px solid #e2ddd7;object-fit:cover}
+.sec{margin-top:1rem}.sec b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#4a4a4a;margin-bottom:.25rem}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .9rem;font-size:.9rem}.kv div span{display:block;font-size:.72rem;color:#666}
+.kv a,.modal a{color:#b4531a;word-break:break-all}
+.del{margin-top:1.2rem;background:#fff;border:1px solid #b3261e;color:#b3261e;border-radius:3px;padding:.55rem 1rem;cursor:pointer}
+@media(max-width:700px){.frow{grid-template-columns:1fr 1fr;row-gap:.15rem}.frow .c4,.frow .c5{display:none}.fhead{display:none}.kv{grid-template-columns:1fr}}
 @media(max-width:600px){main{padding:.9rem}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -58,8 +76,16 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
       <div class="box"><h2>Industrias</h2><div id="g-ind"></div></div>
       <div class="box"><h2>Altas por mes</h2><div id="g-mes"></div></div>
     </div>
+    <div class="box" id="fichas">
+      <h2>Fichas completas</h2>
+      <div class="fbar"><input id="q" type="search" placeholder="Buscar por nombre, Instagram o país…"><span class="sub" id="fcount" style="margin:0"></span></div>
+      <div class="frow fhead"><span>Nombre</span><span>País</span><span>Instagram</span><span class="c4">Seguidores</span><span class="c5">Foto</span></div>
+      <div id="flist"></div>
+      <button class="chip more" id="mas" style="display:none">Ver más</button>
+    </div>
   </div>
 </main>
+<div class="ov" id="ov"><div class="modal" id="modal"><button class="cerrar" id="cerrar" aria-label="Cerrar">×</button><div id="mbody"></div></div></div>
 <script>
 var API='https://euforia-worker.conglomeradocosmart.workers.dev';
 var DATA=[],F={estado:null,foto:null,genero:new Set(),pais:new Set(),ind:new Set(),mes:new Set()};
@@ -111,6 +137,7 @@ function pintar(){
   grafico('g-pais','pais',function(c){return [c.pais||'Sin dato']},'pais');
   grafico('g-ind','ind',function(c){return c.categorias.length?c.categorias:['Sin dato']},'ind');
   grafico('g-mes','mes',function(c){return [(c.alta||'').slice(0,7)||'Sin dato']},'mes');
+  fichas();
 }
 document.addEventListener('click',function(e){
   var r=e.target.closest('.row');
@@ -121,6 +148,52 @@ document.addEventListener('click',function(e){
   else{var t=ch.dataset.t,v=ch.dataset.v;F[t]=(F[t]===v)?null:v;}
   pintar();
 });
+
+var PAG=30,MOSTRAR=PAG;
+function igUrl(h){h=String(h||'').trim();if(!h)return '';if(/^https?:\/\//.test(h))return h;return 'https://instagram.com/'+h.replace(/^@/,'');}
+function redUrl(h,base){h=String(h||'').trim();if(!h)return '';if(/^https?:\/\//.test(h))return h;return base+h.replace(/^@/,'');}
+function fichas(){
+  var q=(document.getElementById('q').value||'').toLowerCase().trim();
+  var vis=DATA.filter(function(c){return pasa(c)}).filter(function(c){return !q||[c.nombre,c.apellido,c.instagram,c.pais].join(' ').toLowerCase().indexOf(q)>-1;});
+  document.getElementById('fcount').textContent=vis.length+' fichas';
+  var h='';vis.slice(0,MOSTRAR).forEach(function(c){
+    h+='<div class="frow" data-id="'+c.id+'"><span><b>'+esc(c.nombre+' '+c.apellido)+'</b></span><span>'+esc(c.pais||'—')+'</span><span>'+esc(c.instagram||'—')+'</span><span class="c4">'+esc(c.seguidores_ig||'—')+'</span><span class="c5">'+(c.con_foto?'<span class="tag">con</span>':'<span class="tag no">sin</span>')+'</span></div>';});
+  document.getElementById('flist').innerHTML=h||'<p class="sub">No hay fichas con esos filtros.</p>';
+  document.getElementById('mas').style.display=vis.length>MOSTRAR?'block':'none';
+}
+function lista(a){return (a&&a.length)?a.map(esc).join(', '):'—';}
+function kv(k,v){return '<div><span>'+esc(k)+'</span>'+(v||'—')+'</div>';}
+async function abrirFicha(id){
+  var t=localStorage.getItem('euforia_brand_token');
+  var mb=document.getElementById('mbody');mb.innerHTML='<p class="sub">Cargando ficha…</p>';document.getElementById('ov').classList.add('on');
+  try{
+    var r=await fetch(API+'/api/admin/creadora?id='+id,{headers:{Authorization:'Bearer '+t}});
+    var d=await r.json();if(!r.ok)throw new Error(d.error||'Error');var c=d.creadora;
+    var ig=igUrl(c.instagram),tk=redUrl(c.tiktok,'https://tiktok.com/@'),yt=redUrl(c.youtube,'https://youtube.com/'),pt=c.portfolio_url;
+    var foto=function(u){return /^https:\/\//.test(u||'')?'<img src="'+esc(u)+'" alt="">':'';};
+    mb.innerHTML='<h3>'+esc(c.nombre+' '+c.apellido)+'</h3><span class="sub">'+esc(c.pais||'')+' · '+esc(c.genero||'')+' · alta '+esc((c.created_at||'').slice(0,10))+' · '+(c.activa?'visible en la base':'oculta')+'</span>'
+     +'<div class="fotos">'+(foto(c.foto_cara_url)+foto(c.foto_cuerpo_url)||'<span class="tag no">Sin fotos</span>')+'</div>'
+     +'<div class="sec"><b>Contacto</b><div class="kv">'+kv('Email',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+kv('WhatsApp',esc(c.whatsapp||''))+kv('Edad / localidad',esc([c.edad,c.localidad].filter(Boolean).join(' · ')))+'</div></div>'
+     +'<div class="sec"><b>Redes y métricas</b><div class="kv">'+kv('Instagram',ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener">'+esc(c.instagram)+'</a>':'')+kv('Seguidores IG',esc(c.seguidores_ig||''))+kv('TikTok',tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener">'+esc(c.tiktok)+'</a>':'')+kv('Seguidores TikTok',esc(c.seguidores_tt||''))+kv('YouTube',yt?'<a href="'+esc(yt)+'" target="_blank" rel="noopener">'+esc(c.youtube)+'</a>':'')+kv('Engagement IG',esc(c.engagement_ig||''))+kv('Portfolio',pt?'<a href="'+esc(pt)+'" target="_blank" rel="noopener">'+esc(pt)+'</a>':'')+kv('Otras redes',lista(c.redes))+'</div></div>'
+     +'<div class="sec"><b>Contenido</b><div class="kv">'+kv('Industrias',lista(c.categorias))+kv('Acepta canjes',lista(c.canjes))+kv('Estilo de vida',lista(c.estilo_vida))+kv('Alimentación',esc(c.alimentacion||''))+kv('Edita sus videos',esc(c.edita_videos||''))+kv('Presupuesto por video',esc([c.presupuesto_usd?'USD '+c.presupuesto_usd:'',c.presupuesto_ars?'ARS '+c.presupuesto_ars:''].filter(Boolean).join(' · ')))+'</div></div>'
+     +'<div class="sec"><b>Por qué elegirla</b><p>'+esc(c.por_que_elegirme||'—')+'</p></div>'
+     +'<div class="sec"><b>Experiencia</b><p>'+esc(c.experiencia||'—')+'</p></div>'
+     +'<div class="sec"><b>Medidas (solo para campañas de ropa)</b><div class="kv">'+kv('Altura',esc(c.altura||''))+kv('Talle ropa / pantalón',esc([c.talle_ropa,c.talle_pantalon].filter(Boolean).join(' / ')))+kv('Busto / cintura / cadera',esc([c.busto,c.cintura,c.cadera].filter(Boolean).join(' / ')))+kv('Calzado',esc(c.numero_calzado||''))+'</div></div>'
+     +(c.activa?'<button class="del" data-del="'+c.id+'">Eliminar perfil</button>':'');
+  }catch(e){mb.innerHTML='<p class="msg">No se pudo abrir la ficha.</p>';}
+}
+document.addEventListener('click',function(e){
+  var fr=e.target.closest('.frow[data-id]');if(fr){abrirFicha(fr.dataset.id);return;}
+  if(e.target.id==='mas'){MOSTRAR+=PAG;fichas();return;}
+  if(e.target.id==='cerrar'||e.target.id==='ov'){document.getElementById('ov').classList.remove('on');return;}
+  var del=e.target.closest('[data-del]');
+  if(del){if(!confirm('¿Eliminar este perfil? Deja de verse en la base y en la home.'))return;
+    var id=Number(del.dataset.del),t=localStorage.getItem('euforia_brand_token');
+    fetch(API+'/api/admin/creator-eliminar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({id:id})})
+      .then(function(r){if(!r.ok)throw 0;DATA.forEach(function(c){if(c.id===id)c.activa=0;});document.getElementById('ov').classList.remove('on');pintar();})
+      .catch(function(){alert('No se pudo eliminar.');});}
+});
+document.getElementById('q').addEventListener('input',function(){MOSTRAR=PAG;fichas();});
 cargar();
 </script>
 </body>
