@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Panel: todos los filtros y Instagram/portfolio en el listado (rama `claude/euforia-panel-todos-los-filtros`)
+- `panel.html`: filtros nuevos (canjes, estilo de vida, redes cargadas, edita videos, alimentación, engagement, salir en la home, verificación, foto de cuerpo, pedido de foto por mail) sobre los que ya había (género, país, industrias, seguidores IG/TikTok, presupuesto, alta, estado, foto); el listado muestra Instagram y portfolio con link (clic en el link no abre la ficha) y el buscador también busca por TikTok y portfolio. Requiere `creadoras-resumen` ampliado (worker, rama del mismo nombre en `cosmart-workers`).
+
 ## 21/12 (noche) — Precios de los planes nuevos (rama `claude/euforia-precios-planes`)
 - Aprobados por Vaneh: Conexión US$430, Euforia US$2.040 (cada 3 meses), Max US$5.940 (cada 6 meses; **sin** «1 mes gratis»); tachados al 75% off (US$1.720 / 8.160 / 23.760). Criterio: la creadora cobra US$100 / 85 / 70 por video según el plazo (rango US$70–100 que cobran) y COSMART se queda con el 30% (precio = costo de la creadora ÷ 0,70). Supuestos de contenido por mes: post/estático = 40% de un video, reel = video, 5 historias = 30% de un video. Margen real ~24% después de comisiones.
 - Se actualizaron `base.html` (USD, tachados, pesos de respaldo al `tc` 1.655 y botones de PayPal) y `mp-productos-ganadores` (`EUFORIA_PLANES_USD`).
