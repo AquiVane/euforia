@@ -6,6 +6,7 @@
 - `panel`: la ficha muestra el video (con «Quitar video») y el texto «Por qué elegirla» editable con «Guardar texto»; filtros nuevos «Video de ejemplo» y «Por qué elegirla con link» para encontrar los textos con link.
 - Costo/espacio: ver HANDOFF de `cosmart-workers` (tope 4 GB de videos; R2 gratis hasta 10 GB en TODA la cuenta).
 
+
 ## 21/12 (noche) — Panel: todos los filtros y Instagram/portfolio en el listado (rama `claude/euforia-panel-todos-los-filtros`)
 - `panel.html`: filtros nuevos (canjes, estilo de vida, redes cargadas, edita videos, alimentación, engagement, salir en la home, verificación, foto de cuerpo, pedido de foto por mail) sobre los que ya había (género, país, industrias, seguidores IG/TikTok, presupuesto, alta, estado, foto); el listado muestra Instagram y portfolio con link (clic en el link no abre la ficha) y el buscador también busca por TikTok y portfolio. Requiere `creadoras-resumen` ampliado (worker, rama del mismo nombre en `cosmart-workers`).
 
