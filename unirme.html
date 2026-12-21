@@ -371,7 +371,7 @@ input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
       <span class="section-label">Redes sociales</span>
       <div class="row-2">
         <div class="field"><label>Instagram * (handle)</label><input type="text" id="instagram" placeholder="@tuhandle" required></div>
-        <div class="field"><label>TikTok * (handle)</label><input type="text" id="tiktok" placeholder="@tuhandle" required></div>
+        <div class="field"><label>TikTok (handle)</label><input type="text" id="tiktok" placeholder="@tuhandle"></div>
       </div>
       <div class="row-2">
         <div class="field"><label>YouTube (URL)</label><input type="text" id="youtube" placeholder="https://youtube.com/..."></div>
@@ -638,6 +638,13 @@ document.getElementById('creatorForm').addEventListener('submit', async function
   if (!por_que) {
     showError('Contanos por qué una marca debería elegirte.'); return;
   }
+  if (!document.getElementById('photoInput').files[0] || !document.getElementById('bodyPhotoInput').files[0]) {
+    showError('Subí tu foto de cara y tu foto de cuerpo entero: son lo primero que miran las marcas.'); return;
+  }
+  for (const [id, n] of [['photoInput', 'de cara'], ['bodyPhotoInput', 'de cuerpo entero']]) {
+    const f = document.getElementById(id).files[0];
+    if (f.size > 5 * 1024 * 1024) { showError('Tu foto ' + n + ' pesa más de 5 MB. Probá con una más liviana.'); return; }
+  }
   if (!document.getElementById('acepta_intermediario').checked) {
     showError('Necesitamos que aceptes las condiciones de contratación para continuar.'); return;
   }
@@ -645,6 +652,12 @@ document.getElementById('creatorForm').addEventListener('submit', async function
     showError('Necesitamos que aceptes participar en presencias físicas y contenido digital para continuar.'); return;
   }
 
+  if (!document.getElementById('privacyCheck').checked) {
+    showError('Necesitamos que aceptes la Política de Privacidad para continuar.'); return;
+  }
+  if (!document.getElementById('consienteHome').checked) {
+    showError('Necesitamos tu autorización para mostrarte a las marcas para continuar.'); return;
+  }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
   btn.textContent = 'Enviando tu perfil...';
@@ -669,6 +682,12 @@ document.getElementById('creatorForm').addEventListener('submit', async function
 
   if (photoFile)     foto_perfil_url = await uploadPhoto(photoFile, 'cara');
   if (bodyPhotoFile) foto_cuerpo_url = await uploadPhoto(bodyPhotoFile, 'cuerpo');
+  if (!foto_perfil_url || !foto_cuerpo_url) {
+    showError('No pudimos subir tus fotos. Revisá tu conexión y volvé a tocar "Enviar". Tus datos siguen cargados.');
+    btn.disabled = false;
+    btn.textContent = 'Enviar mi perfil a Euforia →';
+    return;
+  }
 
   const payload = {
     nombre,

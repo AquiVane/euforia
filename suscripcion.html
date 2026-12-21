@@ -82,7 +82,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .checkout-box{background:var(--white);border:1px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.07)}
 .checkout-header{background:var(--navy);padding:1.8rem 2rem;position:relative;overflow:hidden}
 .checkout-header::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
-.checkout-label{font-family:var(--FU);font-size:.54rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);display:block;margin-bottom:.35rem}
+.checkout-label{font-family:var(--FU);font-size:.54rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75);display:block;margin-bottom:.35rem}
 .checkout-plan{font-family:var(--FD);font-size:1.5rem;font-weight:400;color:#fff;display:block;margin-bottom:1rem}
 
 .cur-toggle{display:flex;gap:.28rem;margin-bottom:1rem}
@@ -91,10 +91,10 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 
 .checkout-price-usd{font-family:var(--FD);font-size:3.8rem;font-weight:300;color:#fff;line-height:1;display:block}
 .checkout-price-ars{font-family:var(--FD);font-size:3rem;font-weight:300;color:#fff;line-height:1;display:none}
-.checkout-price-tachado{font-family:var(--FU);font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.32);text-decoration:line-through;display:block;margin-bottom:.15rem}
+.checkout-price-tachado{font-family:var(--FU);font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.6);text-decoration:line-through;display:block;margin-bottom:.15rem}
 .checkout-price-usd sup,.checkout-price-ars sup{font-family:var(--FU);font-size:.85rem;vertical-align:super;opacity:.55}
-.checkout-cycle{font-family:var(--FU);font-size:.55rem;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.28);margin-top:.28rem;display:block}
-.checkout-note{font-family:var(--FU);font-size:.52rem;color:rgba(255,255,255,.18);line-height:1.65;margin-top:.75rem;font-weight:400;border-top:1px solid rgba(255,255,255,.07);padding-top:.7rem}
+.checkout-cycle{font-family:var(--FU);font-size:.55rem;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.8);margin-top:.28rem;display:block}
+.checkout-note{font-family:var(--FU);font-size:.62rem;color:rgba(255,255,255,.75);line-height:1.65;margin-top:.75rem;font-weight:400;border-top:1px solid rgba(255,255,255,.07);padding-top:.7rem}
 
 .checkout-body{padding:1.5rem 2rem}
 .pay-label{font-family:var(--FU);font-size:.55rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;display:block}
@@ -207,7 +207,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
           <input type="text" id="f-referral" placeholder="¿Te recomendó una Copiloto/a EUFORIA? Código (opcional)" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--F);font-size:.82rem;padding:.5rem .8rem;outline:none;border-radius:2px">
         </div>
         <label style="display:flex;align-items:flex-start;gap:.6rem;margin-bottom:1rem;cursor:pointer;">
-          <input type="checkbox" id="privacyCheck" checked required style="margin-top:3px;flex-shrink:0;width:16px;height:16px;padding:0;accent-color:#e8813a;">
+          <input type="checkbox" id="privacyCheck" required style="margin-top:3px;flex-shrink:0;width:16px;height:16px;padding:0;accent-color:#e8813a;">
           <span style="font-size:.75rem;color:#666;line-height:1.55;">Acepto la <a href="https://cosmart.com.ar/politica-de-privacidad" target="_blank" style="color:#e8813a;">Política de Privacidad</a> de COSMART y consiento recibir comunicaciones sobre el servicio Euforia y el ecosistema COSMART.</span>
         </label>
         <span class="pay-label">Método de pago</span>
@@ -304,12 +304,15 @@ function activateAccess(token) {
 }
 
 // ── PAYPAL ────────────────────────────────────────────
-paypal.Buttons({
+if (typeof paypal !== 'undefined') try { paypal.Buttons({
   style: { shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' },
+  onClick: function(data, actions) {
+    if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return actions.reject(); }
+    if (!getFields().email) { showError('Ingresá tu email antes de pagar.'); return actions.reject(); }
+    document.getElementById('pay-error').style.display = 'none';
+    return actions.resolve();
+  },
   createSubscription: function(data, actions) {
-    if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return; }
-    var f = getFields();
-    if (!f.email) { showError('Ingresa tu email antes de pagar'); return; }
     return actions.subscription.create({ plan_id: PAYPAL_PLAN_ID });
   },
   onApprove: function(data) {
@@ -331,19 +334,27 @@ paypal.Buttons({
     console.error(e);
     showError('Error en el pago con PayPal. Intentá de nuevo.');
   }
-}).render('#paypal-sub-btn');
+}).render('#paypal-sub-btn'); } catch (e) { console.error(e); }
+if (typeof paypal === 'undefined') {
+  var ppBox = document.getElementById('paypal-sub-btn');
+  if (ppBox) ppBox.innerHTML = '<p style="font-size:.75rem;color:#666;margin:.3rem 0">PayPal no cargó en este navegador. Podés pagar en pesos con Mercado Pago (botón ARS) o escribirnos a info@cosmart.com.ar.</p>';
+}
 
 // ── MERCADO PAGO BRICKS ───────────────────────────────
-var mp = new MercadoPago(MP_PUBLIC_KEY);
+if (typeof MercadoPago === 'undefined') {
+  document.getElementById('cardPaymentBrick_container').innerHTML = '<p style="font-size:.75rem;color:#666;margin:.3rem 0">Mercado Pago no cargó en este navegador. Recargá la página o escribinos a info@cosmart.com.ar.</p>';
+}
+var mp = typeof MercadoPago !== 'undefined' ? new MercadoPago(MP_PUBLIC_KEY) : null;
 // Estado inicial: USD seleccionado, MP oculto
 document.addEventListener('DOMContentLoaded', function() {
   var mpWrap = document.getElementById('mp-card-form-wrap');
   if (mpWrap) mpWrap.style.display = 'none';
+  var div0 = document.querySelector('.pay-divider'); if (div0) div0.style.display = 'none';
 });
-var bricksBuilder = mp.bricks();
+var bricksBuilder = mp ? mp.bricks() : null;
 
 // El Brick necesita el monto en pesos del día: se pide al servidor (respaldo: último valor conocido)
-function crearCardBrick(amount) { return bricksBuilder.create('cardPayment', 'cardPaymentBrick_container', {
+function crearCardBrick(amount) { if (!bricksBuilder) return; return bricksBuilder.create('cardPayment', 'cardPaymentBrick_container', {
   initialization: { amount: amount },
   customization: {
     visual: { style: { theme: 'default' } },
@@ -354,7 +365,7 @@ function crearCardBrick(amount) { return bricksBuilder.create('cardPayment', 'ca
     onSubmit: function(formData) {
       if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return Promise.reject(); }
       var f = getFields();
-      if (!f.email) { showError('Ingresa tu email antes de pagar'); return; }
+      if (!f.email) { showError('Ingresá tu email antes de pagar.'); return Promise.reject(); }
       return fetch(WORKER_URL + '/api/mp-subscription', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
