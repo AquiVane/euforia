@@ -177,6 +177,7 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .modal-footer{padding:.9rem 1.6rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-shrink:0}
 .modal-redes{display:flex;gap:.4rem;flex-wrap:wrap}
 .modal-rede-badge{font-family:var(--FU);font-size:.55rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:.25rem .6rem;border-radius:2px}
+.btn-video{font-family:var(--FU);font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--navy,#0d1b2e);border:none;padding:.65rem 1.1rem;border-radius:3px;cursor:pointer}
 .btn-del{font-family:var(--FU);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#b3261e;background:#fff;border:1px solid #b3261e;padding:.6rem 1rem;cursor:pointer;border-radius:2px;display:none}
 .btn-del:hover{background:#b3261e;color:#fff}
 .btn-hire{font-family:var(--FU);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--accent);border:none;padding:.75rem 1.6rem;cursor:pointer;border-radius:2px;transition:background .2s;white-space:nowrap}
@@ -525,6 +526,12 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
         <span class="modal-section-title">Por qué elegirla</span>
         <p id="mPorQ"></p>
       </div>
+      <div class="modal-section" id="mVideoSec" style="display:none">
+        <span class="modal-section-title">Video de ejemplo</span>
+        <button class="btn-video" id="mVideoBtn" type="button" onclick="verVideo()">▶ Ver video</button>
+        <video id="mVideo" controls playsinline preload="metadata" style="display:none;width:100%;max-height:380px;border-radius:4px;background:#000;margin-top:.5rem"></video>
+        <p id="mVideoMsg" style="font-size:.78rem;color:#b3261e;margin-top:.4rem"></p>
+      </div>
       <div class="modal-section" id="mEstiloSec" style="display:none">
         <span class="modal-section-title">Estilo de vida</span>
         <div class="chips-sm" id="mEstilo"></div>
@@ -842,6 +849,9 @@ function openCreator(id){
 
   const redesArr=[cur.instagram&&'Instagram',cur.tiktok&&'TikTok',cur.youtube&&'YouTube'].filter(Boolean);
   document.getElementById('mRedes').innerHTML=redesArr.map(r=>`<span class="modal-rede-badge">${r}</span>`).join('');
+  cerrarVideo();
+  document.getElementById('mVideoSec').style.display=cur.tiene_video?'':'none';
+  document.getElementById('mVideoBtn').style.display=cur.tiene_video?'':'none';
   document.getElementById('overlay').classList.add('open');
   document.body.style.overflow='hidden';
 }
@@ -856,7 +866,27 @@ async function eliminarCreadora(){
     all=all.filter(x=>x.id!==cur.id);cur=null;closeModal();applyFilters();
   }catch(e){alert('Error de conexión. Probá de nuevo.');}
 }
-function closeModal(){document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';}
+function cerrarVideo(){
+  const v=document.getElementById('mVideo');if(!v)return;
+  try{v.pause();}catch(e){}
+  if(v.dataset.url){URL.revokeObjectURL(v.dataset.url);v.dataset.url='';}
+  v.removeAttribute('src');v.style.display='none';
+  const m=document.getElementById('mVideoMsg');if(m)m.textContent='';
+}
+async function verVideo(){
+  if(!cur)return;
+  const btn=document.getElementById('mVideoBtn'),v=document.getElementById('mVideo'),m=document.getElementById('mVideoMsg');
+  const token=localStorage.getItem('euforia_brand_token');
+  btn.disabled=true;btn.textContent='Cargando video…';m.textContent='';
+  try{
+    const r=await fetch(WORKER+'/api/video?id='+cur.id,{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw new Error();
+    const blob=await r.blob(),url=URL.createObjectURL(blob);
+    v.dataset.url=url;v.src=url;v.style.display='block';btn.style.display='none';
+    v.play().catch(()=>{});
+  }catch(e){m.textContent='No pudimos cargar el video. Probá de nuevo en unos segundos.';btn.textContent='▶ Ver video';btn.disabled=false;}
+}
+function closeModal(){cerrarVideo();document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';}
 document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeModal();});
 
 function openLB(idx){if(!lbPhotos.length)return;lbIdx=idx<lbPhotos.length?idx:0;showLB();document.getElementById('lightbox').classList.add('open');}
