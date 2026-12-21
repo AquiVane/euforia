@@ -1,5 +1,10 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (tarde) — Logos más chicos, PayPal sin corte y acceso de prueba (rama `claude/euforia-acceso-prueba-logos`)
+- Logos: 26 px en escritorio y 20 px en móvil (`suscripcion`, `base`, y 24 px en las landings GEO); los de 38/27 px ocupaban demasiado.
+- `suscripcion`: el iframe de PayPal se cortaba en celular (el botón de tarjeta quedaba a medias); se le fuerza `min-height:150px !important` al contenedor `.paypal-buttons` y al iframe. No se pudo probar con PayPal real desde el entorno de desarrollo: verificar en el celular.
+- `admin-referidos`: card «Ver la base como marca (prueba, sin pagar)» → `POST /api/admin/acceso-prueba` (worker, PR cosmart-workers#67, SIN desplegar) → guarda el token en `localStorage.euforia_brand_token` y abre `/base`. No funciona hasta desplegar `euforia-worker`.
+
 ## 21/12 — Landings GEO (rama `claude/euforia-geo-landings`)
 - Nuevas páginas de solo texto, textos aprobados por Vaneh: `/creadoras-ugc-para-marcas` y `/ser-creadora-ugc` (respuesta directa arriba, títulos en forma de pregunta, FAQ con JSON-LD `FAQPage` + `WebPage`, canonical, OG).
 - `sitemap.xml` con las 2 páginas; `robots.txt` con rastreadores de IA permitidos (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended; `/base` sigue bloqueada); `llms.txt` nuevo.

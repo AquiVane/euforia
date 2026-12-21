@@ -74,6 +74,13 @@
   </div>
 
   <div class="card">
+    <strong>Ver la base como marca (prueba, sin pagar)</strong>
+    <p class="sub" style="margin:4px 0 0;">Te abre la base de creadoras con una cuenta de marca de prueba. No cobra nada, no avisa al CRM y vence sola a los 7 días.</p>
+    <button id="btnPruebaMarca" onclick="window.entrarComoMarca()">Entrar a la base como marca</button>
+    <p id="marcaMsg" class="msg"></p>
+  </div>
+
+  <div class="card">
     <strong>Ranking actual de creadoras</strong>
     <p class="sub" style="margin:4px 0 14px;">"Secuencia" es la cadena automática de bienvenida (5 mails, uno cada 3 días) -- no tiene nada que ver con la columna "Email Marketing" del CRM del Hub, que es de seguimiento manual del equipo.</p>
     <table id="tablaCreadoras"><thead><tr><th>Nombre</th><th>Código</th><th>Puntos</th><th>Secuencia</th></tr></thead><tbody></tbody></table>
@@ -189,6 +196,21 @@ window.pedirConsentimiento = async function(modo) {
     if (!res.ok) { msg.textContent = d.error || 'Error.'; msg.className = 'msg error'; return; }
     msg.className = 'msg ok';
     msg.textContent = d.prueba ? `Prueba enviada a ${d.prueba}.` : d.dryRun ? `Faltan pedirles a ${d.aEnviar} creadoras en esta tanda (ej.: ${(d.ejemplo||[]).join(', ')}).` : `Enviados ${d.enviados} de ${d.intentados}.`;
+  } catch (e) { msg.textContent = 'Error de conexión.'; msg.className = 'msg error'; }
+};
+
+window.entrarComoMarca = async function () {
+  const msg = document.getElementById('marcaMsg');
+  msg.textContent = 'Generando acceso…'; msg.className = 'msg';
+  try {
+    const res = await fetch(`${API}/api/admin/acceso-prueba`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY }, body: JSON.stringify({ dias: 7 }),
+    });
+    const d = await res.json();
+    if (!res.ok || !d.auth_token) { msg.textContent = d.error || 'Error.'; msg.className = 'msg error'; return; }
+    localStorage.setItem('euforia_brand_token', d.auth_token);
+    msg.className = 'msg ok'; msg.textContent = 'Listo, abriendo la base…';
+    window.location.href = '/base';
   } catch (e) { msg.textContent = 'Error de conexión.'; msg.className = 'msg error'; }
 };
 
