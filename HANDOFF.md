@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Panel: fichas completas
+- `/panel` suma «Fichas completas»: listado (nombre, país, Instagram, seguidores, foto) que respeta los filtros y un buscador; al tocar una fila se abre la ficha entera (fotos, mail, WhatsApp, Instagram/TikTok/YouTube con link, seguidores, industrias, canjes, estilo de vida, presupuesto, por qué elegirla, experiencia, medidas) y el botón «Eliminar perfil». Usa `GET /api/admin/creadora?id=` (worker).
+
 ## 21/12 (noche) — `base`: filtros de país y redes (rama `claude/euforia-filtros-base`)
 - El filtro de País nunca coincidía: `creators.pais` se guarda con bandera («🇦🇷 Argentina») y el chip valía «Argentina». Ahora se compara sin la bandera (`paisNombre`). El filtro de redes ignoraba Facebook y Twitch: agregados. Probado con 3 creadoras de ejemplo (país, Facebook, Twitch, rubro, canjes, limpiar).
 
