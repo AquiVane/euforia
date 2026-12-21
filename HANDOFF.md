@@ -1,5 +1,9 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 — Fix botón de tarjeta de PayPal (rama `claude/keen-heisenberg-spvebr`)
+- `suscripcion.html`: con el email vacío, `createSubscription` devolvía `undefined`, PayPal tiraba `onError` y el cartel genérico "Error en el pago con PayPal" tapaba el mensaje real. Ahora la validación (privacidad + email) va en `onClick` con `actions.reject()/resolve()`, antes de abrir PayPal; `createSubscription` solo crea la suscripción. Cubre el botón amarillo y el azul/negro de tarjeta.
+- Pendiente avisado a Vaneh: el Brick de Mercado Pago (`onSubmit`) tiene el mismo patrón (devuelve `undefined` si falta el email); no se tocó por no estar pedido.
+
 ## 03/12 — SEO y copy público (rama `claude/seo-copy-euforia`, PR en borrador, sin mergear)
 - Copy comercial sin menciones a si hay o no intermediarios: portada («Encontrá creadoras UGC alineadas con tu marca y explorá sus perfiles»), `suscripcion` (hero y «Contacto gestionado»). Proceso de contacto, contratos y pagos sin cambios.
 - **Sin tocar a propósito:** el casillero legal `acepta_intermediario` de `unirme.html` (y su campo en el registro) es un término legal obligatorio; sacarlo requiere decisión de Vaneh y del backend (`euforia-worker`).

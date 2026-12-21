@@ -306,10 +306,16 @@ function activateAccess(token) {
 // ── PAYPAL ────────────────────────────────────────────
 paypal.Buttons({
   style: { shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' },
-  createSubscription: function(data, actions) {
-    if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return; }
+  // Se valida ANTES de abrir PayPal (botón amarillo y botón de tarjeta). Si falta algo, se frena
+  // con actions.reject(): así PayPal no dispara onError y no pisa el mensaje específico.
+  onClick: function(data, actions) {
+    document.getElementById('pay-error').style.display = 'none';
+    if (!document.getElementById('privacyCheck').checked) { showError('Debés aceptar la Política de Privacidad antes de continuar.'); return actions.reject(); }
     var f = getFields();
-    if (!f.email) { showError('Ingresa tu email antes de pagar'); return; }
+    if (!f.email || f.email.indexOf('@') < 1) { showError('Ingresá tu email antes de pagar.'); document.getElementById('f-email').focus(); return actions.reject(); }
+    return actions.resolve();
+  },
+  createSubscription: function(data, actions) {
     return actions.subscription.create({ plan_id: PAYPAL_PLAN_ID });
   },
   onApprove: function(data) {
