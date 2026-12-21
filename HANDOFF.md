@@ -1,5 +1,10 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 — Logo, favicon y layout de suscripción (rama `claude/keen-heisenberg-spvebr`)
+- Favicon: era el imán de COSMART; ahora es la E sola de Euforia (`images/favicon-*.png` + `.ico`, sacada del logo).
+- Logo: archivo `images/logo-euforia.png` (recortado, E a color, letras azul marino) en vez del PNG base64 con `filter:brightness(0)` que lo dejaba negro y diminuto. Usado en `suscripcion` y `base` (en `base` móvil 24 px, sin probar logueada).
+- `suscripcion`: las 4 tarjetas en 2×2; en escritorio (≥900 px) el cuadro de pago va en 2 columnas (precio a la izquierda, datos y pago a la derecha) para acortar el scroll; `#paypal-sub-btn` con alto mínimo para que no se corten los botones en celular; en móvil el logo ya no pisa "Ver base de creadoras".
+
 ## 21/12 — Arreglos marcas y creadoras (PR #3 mergeado y publicado el 21/12, workers desplegados antes)
 Revisión pedida por Vaneh (21/12). Va junto con la rama del mismo nombre en `cosmart-workers` (euforia-worker + mp-productos-ganadores): **desplegar los workers ANTES de mergear este front**.
 - `suscripcion`: si PayPal no carga, Mercado Pago igual se arma (antes el error de `paypal.Buttons` cortaba todo el script); validación de email/privacidad en `onClick` de PayPal; casillero de privacidad ya no viene tildado; textos chicos del recuadro azul con contraste legible; separador "o" oculto.
