@@ -331,8 +331,9 @@ input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
       </div>
       <div class="row-2">
         <div class="field"><label>Edad *</label><input type="number" id="edad" placeholder="Ej: 25" min="16" max="99" required></div>
-        <div class="field"><label>Localidad de residencia *</label><input type="text" id="localidad" placeholder="Ciudad, Provincia/Estado" required></div>
+        <div class="field"><label>Provincia / estado *</label><input type="text" id="provincia" list="provincias" placeholder="Ej: Mendoza" autocomplete="off" required><datalist id="provincias"><option value="Buenos Aires"><option value="Ciudad Autónoma de Buenos Aires"><option value="Catamarca"><option value="Chaco"><option value="Chubut"><option value="Córdoba"><option value="Corrientes"><option value="Entre Ríos"><option value="Formosa"><option value="Jujuy"><option value="La Pampa"><option value="La Rioja"><option value="Mendoza"><option value="Misiones"><option value="Neuquén"><option value="Río Negro"><option value="Salta"><option value="San Juan"><option value="San Luis"><option value="Santa Cruz"><option value="Santa Fe"><option value="Santiago del Estero"><option value="Tierra del Fuego"><option value="Tucumán"></datalist></div>
       </div>
+      <div class="field"><label>Ciudad o localidad donde vivís *</label><input type="text" id="localidad" placeholder="Ej: Godoy Cruz" required></div>
     </div>
 
     <!-- ── FOTOS ── -->
@@ -666,12 +667,13 @@ document.getElementById('creatorForm').addEventListener('submit', async function
   const pais = document.getElementById('pais').value;
   const edad = document.getElementById('edad').value.trim();
   const localidad = document.getElementById('localidad').value.trim();
+  const provincia = document.getElementById('provincia').value.trim();
 
   if (!nombre || !apellido || !email || !instagram || !pais) {
     showError('Completá al menos nombre, apellido, email, país e Instagram.'); return;
   }
-  if (!edad || !localidad) {
-    showError('Completá tu edad y localidad de residencia.'); return;
+  if (!edad || !localidad || !provincia) {
+    showError('Completá tu edad, tu provincia y la ciudad o localidad donde vivís.'); return;
   }
   if (textoConLink(por_que)) {
     showError('En "¿Por qué una marca debería elegirte?" no se pueden poner links. Contanos con tus palabras.'); return;
@@ -770,6 +772,7 @@ document.getElementById('creatorForm').addEventListener('submit', async function
     pais,
     edad,
     localidad,
+    provincia,
     genero:        document.getElementById('genero').value,
     whatsapp:      document.getElementById('phoneCode').value + ' ' + document.getElementById('phoneNumber').value.trim(),
     instagram,

@@ -1,5 +1,10 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Provincia y localidad (rama `claude/euforia-provincia-localidad`)
+- `unirme`: campos «Provincia / estado» (con lista de provincias argentinas y texto libre para otros países) y «Ciudad o localidad donde vivís», obligatorios; se envían `provincia` y `localidad` (antes la localidad iba en un solo campo y el servidor la descartaba, ver HANDOFF de `cosmart-workers`).
+- `base`: la ficha de la marca muestra «País · Localidad, Provincia · Género» (por traslados). `panel`: filtro «Provincia» y sección «Ubicación» en la ficha.
+- `completar-perfil.html` (noindex): landing con link firmado `?id=&t=` donde las ya registradas completan provincia, localidad y edad. **Pendiente:** el mail que las invita (texto a aprobar por Vaneh; se manda en tandas por el tope diario de Brevo).
+
 ## 21/12 (noche) — Video de ejemplo y «Por qué elegirla» sin links (rama `claude/euforia-video-y-texto`, apilada sobre `claude/euforia-panel-todos-los-filtros`)
 - `unirme`: bloque «Video de ejemplo (opcional)» (MP4/MOV/WEBM, máx. 30 s y 25 MB, controlados en el navegador; se sube a `/api/upload-video` y viaja como `video_key`; si falla, el alta sigue sin video) con aviso de que lo ven las marcas suscriptas; «Por qué elegirla» rechaza links (`textoConLink`) y dice «Sin links». `subir-foto`: mismo campo opcional de video (`/api/subir-video-perfil`).
 - `base`: si la creadora tiene video, botón «▶ Ver video» en la ficha: baja el video con el token de la marca (`Authorization`, sin token en la URL) y lo reproduce adentro.

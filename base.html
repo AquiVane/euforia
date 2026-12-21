@@ -818,7 +818,7 @@ function openCreator(id){
   cur=all.find(x=>x.id===id);if(!cur)return;document.getElementById('btnEliminar').style.display=isAdmin?'inline-block':'none';
   const name=cur.nombre+(cur.apellido?' '+cur.apellido.charAt(0)+'.':'');
   document.getElementById('mName').textContent=name;
-  document.getElementById('mMeta').textContent=[cur.pais,cur.genero].filter(Boolean).join(' · ');
+  document.getElementById('mMeta').textContent=[cur.pais,[cur.localidad,cur.provincia].filter(Boolean).join(', '),cur.genero].filter(Boolean).join(' · ');
   document.getElementById('mCats').innerHTML=(cur.categorias||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
   document.getElementById('mSIG').textContent=cur.seguidores_ig||'—';
   document.getElementById('mSTT').textContent=cur.seguidores_tt||'—';
