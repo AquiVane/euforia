@@ -1,5 +1,11 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 — Landings GEO (rama `claude/euforia-geo-landings`)
+- Nuevas páginas de solo texto, textos aprobados por Vaneh: `/creadoras-ugc-para-marcas` y `/ser-creadora-ugc` (respuesta directa arriba, títulos en forma de pregunta, FAQ con JSON-LD `FAQPage` + `WebPage`, canonical, OG).
+- `sitemap.xml` con las 2 páginas; `robots.txt` con rastreadores de IA permitidos (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended; `/base` sigue bloqueada); `llms.txt` nuevo.
+- Se omitió la pregunta «¿tiene costo para creadoras?» (sin confirmar). El precio US$12 va en el texto de marcas: si cambia, actualizar la página, el JSON-LD y `llms.txt`.
+- Pendiente: pedirle a Vaneh que valide en Rich Results Test, probar en ChatGPT/Perplexity/Claude («creadoras UGC Argentina») y sumar menciones externas; enlazar las páginas desde la home si lo aprueba.
+
 ## 21/12 — Ancho del pago igual al de las tarjetas
 - `suscripcion` (≥900 px): el cuadro de pago mide lo mismo que las 2 tarjetas juntas (616 px), con columna del precio de 230 px.
 

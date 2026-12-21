@@ -2,4 +2,33 @@ User-agent: *
 Allow: /
 Disallow: /base
 
+# Rastreadores de IA permitidos (excepto /base, que es privada)
+User-agent: GPTBot
+Allow: /
+Disallow: /base
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /base
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /base
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /base
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /base
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /base
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /base
+
 Sitemap: https://euforia.cosmart.com.ar/sitemap.xml

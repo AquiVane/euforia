@@ -1,0 +1,8 @@
+# Euforia
+> Plataforma de COSMART (Argentina) con una base de creadoras de contenido UGC y nano/micro influencers de Latinoamérica. Las marcas filtran perfiles y piden el contacto; las creadoras se suman con un formulario.
+
+- [Creadoras UGC para marcas](https://euforia.cosmart.com.ar/creadoras-ugc-para-marcas): qué incluye el acceso, precio (US$12 por mes), rubros, países y preguntas frecuentes.
+- [Sumate como creadora UGC](https://euforia.cosmart.com.ar/ser-creadora-ugc): quién puede sumarse, qué datos se piden, revisión en 48 horas y preguntas frecuentes.
+- [Suscripción para marcas](https://euforia.cosmart.com.ar/suscripcion): elegir el plan y pagar con PayPal o Mercado Pago.
+- [Formulario de creadoras](https://euforia.cosmart.com.ar/unirme): alta de creadoras en la base.
+- Contacto: info@cosmart.com.ar
