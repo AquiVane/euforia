@@ -177,6 +177,8 @@ body{font-family:var(--F);background:var(--bg);color:var(--text);min-height:100v
 .modal-footer{padding:.9rem 1.6rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-shrink:0}
 .modal-redes{display:flex;gap:.4rem;flex-wrap:wrap}
 .modal-rede-badge{font-family:var(--FU);font-size:.55rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:.25rem .6rem;border-radius:2px}
+.btn-del{font-family:var(--FU);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#b3261e;background:#fff;border:1px solid #b3261e;padding:.6rem 1rem;cursor:pointer;border-radius:2px;display:none}
+.btn-del:hover{background:#b3261e;color:#fff}
 .btn-hire{font-family:var(--FU);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--accent);border:none;padding:.75rem 1.6rem;cursor:pointer;border-radius:2px;transition:background .2s;white-space:nowrap}
 .btn-hire:hover{background:var(--accent2)}
 
@@ -507,6 +509,7 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
     </div><!-- /modal-inner -->
     <div class="modal-footer">
       <div class="modal-redes" id="mRedes"></div>
+      <button class="btn-del" id="btnEliminar" type="button" onclick="eliminarCreadora()">Eliminar perfil</button>
       <button class="btn-hire" onclick="openPlans()">Contratar UGC →</button>
     </div>
   </div>
@@ -641,7 +644,7 @@ const MOCK=[
 ];
 
 const F={cat:new Set(),red:new Set(),pais:new Set(),estilo:new Set(),canje:new Set()};
-let all=[],cur=null,lbPhotos=[],lbIdx=0,panelOpen=false,ppRendered=false;
+let isAdmin=false,all=[],cur=null,lbPhotos=[],lbIdx=0,panelOpen=false,ppRendered=false;
 
 function checkAuth(){
   const token=localStorage.getItem('euforia_brand_token');
@@ -654,7 +657,7 @@ async function load(){
   try{
     const r=await fetch(WORKER+'/api/creators',{signal:AbortSignal.timeout(10000),headers:token?{'Authorization':'Bearer '+token}:{}});
     if(r.status===401){document.getElementById('gate').style.display='flex';return;}
-    const d=await r.json();all=d.creators||[];
+    const d=await r.json();all=d.creators||[];isAdmin=!!d.admin;
   }catch(e){
     // Los ejemplos (MOCK) solo se usan probando en local: en producción nunca se muestran creadoras falsas.
     const local=location.protocol==='file:'||location.hostname==='localhost';
@@ -755,7 +758,7 @@ function renderGrid(list){
 }
 
 function openCreator(id){
-  cur=all.find(x=>x.id===id);if(!cur)return;
+  cur=all.find(x=>x.id===id);if(!cur)return;document.getElementById('btnEliminar').style.display=isAdmin?'inline-block':'none';
   const name=cur.nombre+(cur.apellido?' '+cur.apellido.charAt(0)+'.':'');
   document.getElementById('mName').textContent=name;
   document.getElementById('mMeta').textContent=[cur.pais,cur.genero].filter(Boolean).join(' · ');
@@ -791,6 +794,17 @@ function openCreator(id){
   document.getElementById('mRedes').innerHTML=redesArr.map(r=>`<span class="modal-rede-badge">${r}</span>`).join('');
   document.getElementById('overlay').classList.add('open');
   document.body.style.overflow='hidden';
+}
+async function eliminarCreadora(){
+  if(!isAdmin||!cur)return;
+  if(!confirm('¿Eliminar el perfil de '+cur.nombre+' '+(cur.apellido||'')+'? Deja de aparecer en la base y en la home.'))return;
+  const token=localStorage.getItem('euforia_brand_token');
+  try{
+    const r=await fetch(WORKER+'/api/admin/creator-eliminar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:cur.id})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){alert(d.error||'No se pudo eliminar.');return;}
+    all=all.filter(x=>x.id!==cur.id);cur=null;closeModal();applyFilters();
+  }catch(e){alert('Error de conexión. Probá de nuevo.');}
 }
 function closeModal(){document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';}
 document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeModal();});
