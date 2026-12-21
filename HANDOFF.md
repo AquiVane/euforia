@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Página `acceso-prueba` (rama `claude/euforia-acceso-prueba-pagina`)
+- `/acceso-prueba` (noindex): Vaneh pone la clave de prueba (`ADMIN_PRUEBA_KEY` del `euforia-worker`, ver HANDOFF de `cosmart-workers`), el worker devuelve un token de marca de prueba (7 días) y la manda a `/base`. Requiere que el worker de cosmart-workers#68 esté desplegado y el secret cargado.
+
 ## 21/12 (tarde) — Logos más chicos, PayPal sin corte y acceso de prueba (rama `claude/euforia-acceso-prueba-logos`)
 - Logos: 26 px en escritorio y 20 px en móvil (`suscripcion`, `base`, y 24 px en las landings GEO); los de 38/27 px ocupaban demasiado.
 - `suscripcion`: el iframe de PayPal se cortaba en celular (el botón de tarjeta quedaba a medias); se le fuerza `min-height:150px !important` al contenedor `.paypal-buttons` y al iframe. No se pudo probar con PayPal real desde el entorno de desarrollo: verificar en el celular.
