@@ -3,6 +3,9 @@
 ## 21/12 (noche) — `unirme`: fotos reducidas antes de subir
 - `reducirFoto()` en `unirme.html`: lado mayor 1400 px, JPG calidad 0,85 (si falla o no pesa menos, sube la original). Solo afecta altas nuevas; las fotos ya subidas siguen pesadas (ver HANDOFF de cosmart-workers, rama `claude/euforia-rotacion-semanal`).
 
+## 21/12 (noche) — `base`: botón «Eliminar perfil» solo para la cuenta de prueba admin
+- Con la sesión de `/acceso-prueba` (marca `PRUEBA (admin)`), `/api/creators` devuelve `admin:true` y el modal de cada creadora muestra «Eliminar perfil» → `POST /api/admin/creator-eliminar {id}` (token de la cuenta de prueba): pone `activa=0` y `consiente_home=0` (no borra la fila; el mail sigue ocupado). Worker: cosmart-workers rama `claude/euforia-eliminar-creadora`.
+
 ## 21/12 (noche) — Acceso de prueba sin vencimiento (front)
 - Textos de `acceso-prueba` y `admin-referidos` actualizados: la cuenta de prueba no vence (worker: cosmart-workers rama `claude/euforia-prueba-permanente`, PR #69).
 
