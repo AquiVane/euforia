@@ -1,5 +1,8 @@
 # HANDOFF — euforia (euforia.cosmart.com.ar)
 
+## 21/12 (noche) — Panel: listas desplegables de filtros
+- `/panel`: bloque «Filtros» (desplegable, abierto) con una lista por dato (género, país, provincia, industria, seguidores IG/TT, presupuesto, mes de alta y todos los de `FILT`), cada opción con su conteo. Se combinan y quedan sincronizadas con las barras (que siguen filtrando al tocarlas). Antes solo se podía filtrar tocando las barras y Vaneh no lo veía.
+
 ## 21/12 (noche) — Género en el formulario (rama `claude/euforia-genero`)
 - `unirme`: «Género *» obligatorio con Femenino, Masculino, No binario, X y Prefiero no informar (antes: Femenino/Masculino/No binario/Otro, sin opción vacía: quien no lo tocaba quedaba como Femenino sin querer). La ficha de la marca no muestra «Prefiero no informar». Las creadoras anteriores pueden tener «Femenino» por defecto y «Otro»: no se tocó el dato.
 

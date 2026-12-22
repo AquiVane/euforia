@@ -59,6 +59,12 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
 .del{margin-top:1.2rem;background:#fff;border:1px solid #b3261e;color:#b3261e;border-radius:3px;padding:.55rem 1rem;cursor:pointer}
 @media(max-width:700px){.frow{grid-template-columns:1fr 1fr;row-gap:.15rem}.frow .c4,.frow .c5{display:none}.fhead{display:none}.kv{grid-template-columns:1fr}}
 @media(max-width:600px){main{padding:.9rem}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+.fdet{margin-bottom:1rem}.fdet summary{cursor:pointer;font-weight:700;font-size:1rem;list-style:revert}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem;margin-top:.8rem}
+.fgrid label{display:flex;flex-direction:column;gap:.25rem;font-size:.78rem;font-weight:600}
+.fgrid select{width:100%;min-width:0;padding:.55rem .6rem;font-size:.9rem;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1a1830;color:#fff9f4}
+.fgrid select.on{border-color:#e87c5a;box-shadow:0 0 0 1px #e87c5a}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr 1fr;gap:.55rem}.fdet summary .sub{display:none}}
 </style>
 </head>
 <body>
@@ -70,6 +76,7 @@ h1{font-size:1.3rem;color:#0d1b2e;margin-bottom:.2rem}
   <div id="app" style="display:none">
     <div class="cards" id="cards"></div>
     <div class="bar" id="bar"></div>
+    <details class="box fdet" id="fdet" open><summary>Filtros <span class="sub" style="margin:0">— elegí una opción en cada lista; se pueden combinar</span></summary><div class="fgrid" id="fsel"></div></details>
     <div class="grid">
       <div class="box"><h2>Género</h2><div id="g-genero"></div></div>
       <div class="box"><h2>País</h2><div id="g-pais"></div></div>
@@ -109,6 +116,16 @@ var FILT=[
  {k:'pedido',t:'Pedido de foto por mail',fn:function(c){return [c.pedido_foto?'Recibió el pedido':'No lo recibió']}}
 ];
 FILT.forEach(function(d){F[d.k]=new Set();});
+var DIMS=[
+ {k:'genero',t:'Género',fn:function(c){return [c.genero||'Sin dato']}},
+ {k:'pais',t:'País',fn:function(c){return [c.pais||'Sin dato']}},
+ {k:'provincia',t:'Provincia',fn:function(c){return [c.provincia||'Sin dato']}},
+ {k:'ind',t:'Industria',fn:function(c){return c.categorias.length?c.categorias:['Sin dato']}},
+ {k:'sigIG',t:'Seguidores en Instagram',fn:function(c){return [c.seguidores_ig||'Sin dato']},ord:'SEG'},
+ {k:'sigTT',t:'Seguidores en TikTok',fn:function(c){return [c.seguidores_tt||'Sin dato']},ord:'SEG'},
+ {k:'pres',t:'Presupuesto por video',fn:function(c){return [binPres(c)]},ord:'PRES'},
+ {k:'mes',t:'Mes de alta',fn:function(c){return [(c.alta||'').slice(0,7)||'Sin dato']}}
+].concat(FILT.filter(function(d){return d.k!=='provincia'}));
 var ORD_SEG=['0 – 1.000','1.000 – 5.000','5.000 – 10.000','10.000 – 30.000','30.000 – 100.000','100.000+','Sin dato'];
 var ORD_PRES=['Hasta US$50','US$50 a 100','US$100 a 250','US$250 a 500','Más de US$500','Sin dato'];
 fetch(API+'/api/precio').then(function(r){return r.json()}).then(function(p){if(p&&p.tc>100){TC=Number(p.tc);if(DATA.length)pintar();}}).catch(function(){});
@@ -149,10 +166,32 @@ function grafico(id,clave,fn,omit,orden){
     h+='<div class="row'+(on?' on':'')+'" data-c="'+clave+'" data-k="'+esc(f[0])+'"><span>'+esc(f[0])+'</span><div class="track"><div class="fill" style="width:'+Math.round(f[1]/max*100)+'%"></div></div><span class="num">'+f[1]+'</span></div>';});
   document.getElementById(id).innerHTML=h||'<p class="sub">Sin datos.</p>';
 }
+function selectores(){
+  var h='';
+  DIMS.forEach(function(d){
+    var lista=DATA.filter(function(c){return pasa(c,d.k)});
+    var filas=cuenta(lista,d.fn);
+    F[d.k].forEach(function(k){if(!filas.some(function(f){return f[0]===k}))filas.push([k,0]);});
+    var ord=d.ord==='SEG'?ORD_SEG:d.ord==='PRES'?ORD_PRES:null;
+    if(ord){var res=[];ord.forEach(function(k){var f=filas.filter(function(x){return x[0]===k})[0];if(f)res.push(f);});filas.forEach(function(f){if(ord.indexOf(f[0])<0)res.push(f);});filas=res;}
+    else if(d.k==='mes'){filas.sort(function(a,b){return a[0]<b[0]?1:-1});}
+    var sel=F[d.k].size===1?Array.from(F[d.k])[0]:(F[d.k].size>1?'\u0001varios':'');
+    h+='<label>'+esc(d.t)+'<select data-f="'+d.k+'" class="'+(F[d.k].size?'on':'')+'"><option value="">Todos</option>'+(F[d.k].size>1?'<option value="\u0001varios" selected>Varios elegidos</option>':'')+filas.map(function(f){return '<option value="'+esc(f[0])+'"'+(sel===f[0]?' selected':'')+'>'+esc(f[0])+' ('+f[1]+')</option>';}).join('')+'</select></label>';
+  });
+  document.getElementById('fsel').innerHTML=h;
+}
+document.addEventListener('change',function(e){
+  var s=e.target.closest&&e.target.closest('select[data-f]');
+  if(!s)return;
+  var k=s.dataset.f;
+  if(s.value==='\u0001varios')return;
+  F[k].clear();if(s.value)F[k].add(s.value);
+  pintar();
+});
 function pintar(){
   var vis=DATA.filter(function(c){return pasa(c)});
   var conFoto=vis.filter(function(c){return c.con_foto}).length;
-  document.getElementById('sub').textContent='Mostrando '+vis.length+' de '+DATA.length+' creadoras. Tocá una barra o un botón para filtrar; podés combinar filtros.';
+  document.getElementById('sub').textContent='Mostrando '+vis.length+' de '+DATA.length+' creadoras. Filtrá con las listas de arriba o tocando una barra; podés combinar filtros.';
   document.getElementById('cards').innerHTML=
     [[vis.length,'Creadoras'],[vis.filter(function(c){return c.activa}).length,'Activas (se ven en la base)'],[conFoto,'Con foto de cara'],[vis.length-conFoto,'Sin foto de cara'],[vis.filter(function(c){return c.home}).length,'Aceptan salir en la home']]
     .map(function(x){return '<div class="card"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');
@@ -172,6 +211,7 @@ function pintar(){
   var ex=document.getElementById('extra');
   if(!ex.children.length){ex.innerHTML=FILT.map(function(d){return '<div class="box"><h2>'+esc(d.t)+'</h2><div id="g-x-'+d.k+'"></div></div>';}).join('');}
   FILT.forEach(function(d){grafico('g-x-'+d.k,d.k,d.fn,d.k);});
+  selectores();
   fichas();
 }
 document.addEventListener('click',function(e){
